@@ -1,0 +1,23 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.opencode-usage" path="/org/gnome/shell/extensions/opencode-usage/">
+    <key type="b" name="show-go">
+      <default>true</default>
+      <summary>Mostrar plan OpenCode Go</summary>
+    </key>
+    <key type="b" name="show-zen">
+      <default>false</default>
+      <summary>Mostrar plan OpenCode Zen</summary>
+      <description>Desactivado por defecto: el plan Zen todavía no expone endpoint de cuota</description>
+    </key>
+    <key type="s" name="user-agent">
+      <default>'opencode/1.18.31'</default>
+      <summary>User-Agent de las peticiones</summary>
+      <description>Cloudflare bloquea User-Agents genéricos; debe imitar el del CLI de opencode</description>
+    </key>
+    <key type="d" name="quota-monthly">
+      <default>60.0</default>
+      <summary>Cuota mensual de referencia (US$)</summary>
+      <description>Límite mensual del modelo en dólares. Según la documentación de OpenCode Go, los límites de 5 horas y semanal son el 20% y el 50% de este valor.</description>
+    </key>
+  </schema>
+</schemalist>

@@ -1,0 +1,11 @@
+# Compilado por glib-compile-schemas (generado por `make install`)
+schemas/gschemas.compiled
+
+# Empaquetado
+*.zip
+*.eopkg
+
+# Editores / temporales
+*~
+*.swp
+*.bak

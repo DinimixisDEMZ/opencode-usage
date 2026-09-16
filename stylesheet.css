@@ -1,0 +1,60 @@
+.ocu-section {
+  padding: 12px 16px 14px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ocu-content {
+  min-width: 260px;
+}
+
+.ocu-header-row {
+  margin-bottom: 8px;
+}
+
+.ocu-header {
+  font-weight: 700;
+  font-size: 1.08em;
+}
+
+.ocu-icon-button {
+  padding: 3px 5px;
+  border-radius: 6px;
+  margin-left: 4px;
+}
+
+.ocu-icon-button:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.ocu-icon {
+  icon-size: 16px;
+}
+
+.ocu-plan-title {
+  font-weight: 600;
+  opacity: 0.8;
+  margin-bottom: 4px;
+}
+
+.ocu-row-label {
+  font-weight: 600;
+  margin-right: 10px;
+}
+
+.ocu-bar {
+  height: 8px;
+  min-height: 8px;
+  margin-top: 4px;
+  margin-bottom: 3px;
+}
+
+.ocu-sub {
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+
+.ocu-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 10px;
+  padding-top: 8px;
+}

@@ -238,7 +238,7 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
       'view-refresh-symbolic', 'Actualizar', () => this.refresh()));
     header.add_child(this._makeIconButton(
       'preferences-system-symbolic', 'Preferencias',
-      () => this._ext.openPreferences().catch(() => {})));
+      () => this._ext.openPreferences()?.catch?.(() => {})));
     return header;
   }
 

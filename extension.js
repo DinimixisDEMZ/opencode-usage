@@ -52,7 +52,8 @@ SELECT
          = date('now', 'localtime')) AS todayCost,
   (SELECT COALESCE(SUM(tokens_input + tokens_output), 0) FROM session
      WHERE date(time_updated/1000, 'unixepoch', 'localtime')
-         = date('now', 'localtime')) AS todayTokens;`;
+         = date('now', 'localtime')) AS todayTokens,
+  (SELECT version FROM session ORDER BY time_updated DESC LIMIT 1) AS version;`;
 
 function roundedRect(cr, x, y, w, h, r) {
   const rad = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -101,10 +102,8 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
 
     this._settings.connect('changed::show-go', () => this._refresh());
     this._settings.connect('changed::show-zen', () => this._refresh());
-    this._settings.connect('changed::user-agent', () => {
-      this._session.set_user_agent(this._settings.get_string('user-agent'));
-      this._refresh();
-    });
+    this._settings.connect('changed::user-agent', () => this._refresh());
+    this._settings.connect('changed::detect-version', () => this._refresh());
   }
 
   _plans() {
@@ -154,27 +153,33 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
         monthTokens: Number(rows.monthTokens ?? 0),
         todayCost: rows.todayCost ?? '0.00',
         todayTokens: Number(rows.todayTokens ?? 0),
+        version: rows.version ?? null,
       };
     } catch (e) {
       return null;
     }
   }
 
+  _userAgent(version) {
+    if (this._settings.get_boolean('detect-version') && version)
+      return `opencode/${version}`;
+    return this._settings.get_string('user-agent');
+  }
+
   async refresh() {
     const token = ++this._refreshToken;
+    const stats = await this._readLocalStats();
+    this._session.set_user_agent(this._userAgent(stats?.version));
     const plans = this._plans();
     const data = {};
     const errors = {};
-    const [stats] = await Promise.all([
-      this._readLocalStats(),
-      ...plans.map(async p => {
-        try {
-          data[p] = await this._fetchPlan(p);
-        } catch (e) {
-          errors[p] = String(e.message ?? e);
-        }
-      }),
-    ]);
+    await Promise.all(plans.map(async p => {
+      try {
+        data[p] = await this._fetchPlan(p);
+      } catch (e) {
+        errors[p] = String(e.message ?? e);
+      }
+    }));
     if (token !== this._refreshToken)
       return; // hay una actualización más reciente en curso
     this._data = data;

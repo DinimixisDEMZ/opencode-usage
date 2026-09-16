@@ -19,6 +19,20 @@ async function query(sql) {
   return JSON.parse(stdout || '[]');
 }
 
+async function resolveUserAgent(settings) {
+  try {
+    if (settings.get_boolean('detect-version')) {
+      const rows = await query('SELECT version FROM session ORDER BY time_updated DESC LIMIT 1;');
+      const v = rows?.[0]?.version;
+      if (v)
+        return `opencode/${v}`;
+    }
+  } catch (_e) {
+    /* usa el valor de respaldo */
+  }
+  return settings.get_string('user-agent');
+}
+
 async function fetchUsage(settings) {
   const file = Gio.File.new_for_path(AUTH_PATH());
   const [, contents] = file.load_contents(null);
@@ -26,7 +40,7 @@ async function fetchUsage(settings) {
   const key = auth?.['opencode-go']?.key;
   if (!key) throw new Error('sin API key de OpenCode Go');
   const session = new Soup.Session({timeout: 15});
-  session.set_user_agent(settings.get_string('user-agent'));
+  session.set_user_agent(await resolveUserAgent(settings));
   const msg = Soup.Message.new('GET', 'https://opencode.ai/zen/go/v1/usage');
   msg.request_headers.append('Authorization', `Bearer ${key}`);
   msg.request_headers.append('x-opencode-client', 'cli');
@@ -86,4 +100,4 @@ SELECT date(time_updated/1000, 'unixepoch', 'localtime') AS dia,
        >= CAST(strftime('%s', 'now', '-364 days') AS INTEGER)
  GROUP BY dia;`;
 
-export {query, fetchUsage, PERIODS_SQL, MODELS_SQL, PROJECTS_SQL, HEATMAP_SQL};
+export {query, fetchUsage, resolveUserAgent, PERIODS_SQL, MODELS_SQL, PROJECTS_SQL, HEATMAP_SQL};

@@ -11,8 +11,13 @@
     </key>
     <key type="s" name="user-agent">
       <default>'opencode/1.18.31'</default>
-      <summary>User-Agent de las peticiones</summary>
-      <description>Cloudflare bloquea User-Agents genéricos; debe imitar el del CLI de opencode</description>
+      <summary>User-Agent de respaldo</summary>
+      <description>Se usa si falla la detección automática. Cloudflare bloquea User-Agents genéricos; debe imitar el del CLI de opencode</description>
+    </key>
+    <key type="b" name="detect-version">
+      <default>true</default>
+      <summary>Detectar la versión de OpenCode</summary>
+      <description>Lee la versión de la última sesión en opencode.db y la usa como User-Agent (opencode/x.y.z), evitando tener que actualizarla a mano</description>
     </key>
     <key type="d" name="quota-monthly">
       <default>60.0</default>

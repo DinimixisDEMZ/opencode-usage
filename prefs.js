@@ -87,12 +87,30 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     });
     const groupAdv = new Adw.PreferencesGroup({
       title: 'Red',
-      description: 'Cloudflare bloquea User-Agents genéricos; si la extensión deja de funcionar, prueba con un User-Agent tipo "opencode/x.y.z".',
+      description: 'Cloudflare bloquea User-Agents genéricos; hay que imitar el del CLI de opencode.',
     });
-    const rowUa = new Adw.EntryRow({title: 'User-Agent'});
+
+    const rowDetect = new Adw.ActionRow({
+      title: 'Detectar versión de OpenCode',
+      subtitle: 'Usa opencode/x.y.z (de la última sesión) como User-Agent',
+    });
+    const swDetect = new Gtk.Switch({
+      active: settings.get_boolean('detect-version'),
+      valign: Gtk.Align.CENTER,
+    });
+    settings.bind('detect-version', swDetect, 'active', 0);
+    rowDetect.add_suffix(swDetect);
+    groupAdv.add(rowDetect);
+
+    const rowUa = new Adw.EntryRow({title: 'User-Agent (respaldo)'});
     rowUa.set_text(settings.get_string('user-agent'));
     rowUa.connect('notify::text', () => settings.set_string('user-agent', rowUa.text));
+    rowUa.set_sensitive(!settings.get_boolean('detect-version'));
+    settings.connect('changed::detect-version', () => {
+      rowUa.set_sensitive(!settings.get_boolean('detect-version'));
+    });
     groupAdv.add(rowUa);
+
     page.add(groupAdv);
     return page;
   }

@@ -25,6 +25,9 @@ No añade ningún icono a la barra superior.
 - Consulta `GET https://opencode.ai/zen/go/v1/usage` con los headers
   obligatorios (`User-Agent: opencode/x.y.z`, `x-opencode-client: cli`);
   Cloudflare rechaza User-Agents genéricos con el error 1010.
+- El `User-Agent` se **detecta automáticamente** desde la versión de la última
+  sesión en `opencode.db` (ajustable/desactivable en *Avanzado*, con un valor
+  de respaldo).
 - Refresca al abrir el menú de fecha (y con el icono de refrescar de la
   cabecera); no hay consultas periódicas.
 

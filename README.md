@@ -9,11 +9,13 @@ Se muestra integrada en el **menú de fecha/notificaciones** (el del reloj),
 como una sección más: encabezado "Uso de OpenCode" con botones compactos de
 refrescar y preferencias arriba a la derecha, y barras de progreso por
 métrica (dibujadas con Cairo) con color según el umbral de uso y el tiempo
-restante hasta el reinicio. Al pie, un resumen local de consumo, con el día a
-la izquierda y el mes a la derecha:
+restante hasta el reinicio.
+
+Al pie, la **cuota mensual en dólares** del modelo de referencia (usado y
+restante), coherente con las barras:
 
 ```
-Hoy $0.58 · 1.0M tok          Este mes $33.13 · 67.6M tok
+Mes $21.90 / $30.00          queda $8.10
 ```
 
 No añade ningún icono a la barra superior.

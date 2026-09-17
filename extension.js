@@ -6,6 +6,7 @@ import Soup from 'gi://Soup?version=3.0';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {loadModelLimits, matchModel} from './data.js';
 
 const AUTH_PATH = '/.local/share/opencode/auth.json';
 const USAGE_URL = 'https://opencode.ai/zen/go/v1/usage';
@@ -33,28 +34,14 @@ const BAR_TRACK = [0.5, 0.5, 0.5, 0.3];
 Gio._promisify(Soup.Session.prototype, 'send_and_read_async', 'send_and_read_finish');
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async', 'communicate_utf8_finish');
 
-function fmtTokens(n) {
-  if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`;
-  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
-  if (n >= 1e3) return `${Math.round(n / 1e3)}K`;
-  return String(n);
-}
-
 const LOCAL_STATS_SQL = `
 SELECT
-  (SELECT printf('%.2f', COALESCE(SUM(cost), 0)) FROM session
-     WHERE strftime('%Y-%m', time_updated/1000, 'unixepoch', 'localtime')
-         = strftime('%Y-%m', 'now', 'localtime')) AS monthCost,
-  (SELECT COALESCE(SUM(tokens_input + tokens_output), 0) FROM session
-     WHERE strftime('%Y-%m', time_updated/1000, 'unixepoch', 'localtime')
-         = strftime('%Y-%m', 'now', 'localtime')) AS monthTokens,
-  (SELECT printf('%.2f', COALESCE(SUM(cost), 0)) FROM session
-     WHERE date(time_updated/1000, 'unixepoch', 'localtime')
-         = date('now', 'localtime')) AS todayCost,
-  (SELECT COALESCE(SUM(tokens_input + tokens_output), 0) FROM session
-     WHERE date(time_updated/1000, 'unixepoch', 'localtime')
-         = date('now', 'localtime')) AS todayTokens,
-  (SELECT version FROM session ORDER BY time_updated DESC LIMIT 1) AS version;`;
+  (SELECT version FROM session ORDER BY time_updated DESC LIMIT 1) AS version,
+  (SELECT json_extract(model, '$.id') FROM session
+     WHERE json_extract(model, '$.providerID') = 'opencode-go'
+       AND strftime('%Y-%m', time_updated/1000, 'unixepoch', 'localtime')
+           = strftime('%Y-%m', 'now', 'localtime')
+     GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1) AS goModel;`;
 
 function roundedRect(cr, x, y, w, h, r) {
   const rad = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -142,11 +129,8 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
       const rows = JSON.parse(stdout)[0];
       if (!rows) return null;
       return {
-        monthCost: rows.monthCost ?? '0.00',
-        monthTokens: Number(rows.monthTokens ?? 0),
-        todayCost: rows.todayCost ?? '0.00',
-        todayTokens: Number(rows.todayTokens ?? 0),
         version: rows.version ?? null,
+        goModel: rows.goModel ?? null,
       };
     } catch (e) {
       return null;
@@ -291,26 +275,44 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
       this._contentBox.add_child(footer);
   }
 
+  _quotaInfo() {
+    const monthly = this._usage?.monthly;
+    if (!monthly)
+      return null;
+    const cache = loadModelLimits();
+    const ref = this._settings.get_string('reference-model') || this._localStats?.goModel || '';
+    const hit = cache ? matchModel(cache.models, ref) : null;
+    const limit = hit ? hit.limit : this._settings.get_double('quota-monthly');
+    if (!limit)
+      return null;
+    const pct = Math.min(100, monthly.percent ?? 0);
+    return {
+      limit,
+      used: limit * pct / 100,
+      left: limit * (1 - pct / 100),
+    };
+  }
+
   _makeFooter() {
-    const s = this._localStats;
-    if (!s) return null;
+    const q = this._quotaInfo();
+    if (!q) return null;
 
     const box = new St.BoxLayout({
       style_class: 'ocu-footer',
       x_expand: true,
     });
-    const today = new St.Label({
-      text: _('Hoy') + ` $${s.todayCost} · ${fmtTokens(s.todayTokens)} ${_('tok')}`,
+    const used = new St.Label({
+      text: `${_('Mes')} $${q.used.toFixed(2)} / $${q.limit.toFixed(2)}`,
       style_class: 'ocu-sub',
       x_expand: true,
     });
-    today.clutter_text.ellipsize = 3; // Pango.EllipsizeMode.END
-    const month = new St.Label({
-      text: _('Mes') + ` $${s.monthCost} · ${fmtTokens(s.monthTokens)} ${_('tok')}`,
+    used.clutter_text.ellipsize = 3; // Pango.EllipsizeMode.END
+    const left = new St.Label({
+      text: `${_('queda')} $${q.left.toFixed(2)}`,
       style_class: 'ocu-sub',
     });
-    box.add_child(today);
-    box.add_child(month);
+    box.add_child(used);
+    box.add_child(left);
     return box;
   }
 

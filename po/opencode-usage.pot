@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenCode Usage\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-17 16:53-0400\n"
+"POT-Creation-Date: 2026-09-17 17:14-0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,80 +17,80 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension.js:18
+#: extension.js:19
 msgid "Uso de 5 horas"
 msgstr ""
 
-#: extension.js:20
+#: extension.js:21
 msgid "Uso Semanal"
 msgstr ""
 
-#: extension.js:22
+#: extension.js:23
 msgid "Uso Mensual"
 msgstr ""
 
-#: extension.js:73
+#: extension.js:60
 msgid "reiniciando..."
 msgstr ""
 
-#: extension.js:77 extension.js:78 extension.js:79
+#: extension.js:64 extension.js:65 extension.js:66
 msgid "se reinicia en"
 msgstr ""
 
-#: extension.js:77
+#: extension.js:64
 msgid "d"
 msgstr ""
 
-#: extension.js:77 extension.js:78
+#: extension.js:64 extension.js:65
 msgid "h"
 msgstr ""
 
-#: extension.js:78 extension.js:79
+#: extension.js:65 extension.js:66
 msgid "m"
 msgstr ""
 
-#: extension.js:122
+#: extension.js:109
 msgid "sin API key de OpenCode Go en auth.json"
 msgstr ""
 
-#: extension.js:129
+#: extension.js:116
 msgid "respuesta inesperada"
 msgstr ""
 
-#: extension.js:230
+#: extension.js:214
 msgid "Uso de OpenCode"
 msgstr ""
 
-#: extension.js:235 prefs.js:110
+#: extension.js:219 prefs.js:110
 msgid "Actualizar"
 msgstr ""
 
-#: extension.js:237
+#: extension.js:221
 msgid "Preferencias"
 msgstr ""
 
-#: extension.js:249
+#: extension.js:233
 msgid "OpenCode Go desactivado en Preferencias."
 msgstr ""
 
-#: extension.js:257
+#: extension.js:241
 msgid "No disponible"
 msgstr ""
 
-#: extension.js:257
+#: extension.js:241
 msgid "sin datos"
 msgstr ""
 
-#: extension.js:303 prefs.js:16
-msgid "Hoy"
-msgstr ""
-
-#: extension.js:303 extension.js:309
-msgid "tok"
-msgstr ""
-
-#: extension.js:309 prefs.js:335
+#: extension.js:305 prefs.js:335
 msgid "Mes"
+msgstr ""
+
+#: extension.js:311 prefs.js:272 prefs.js:274
+msgid "queda"
+msgstr ""
+
+#: prefs.js:16
+msgid "Hoy"
 msgstr ""
 
 #: prefs.js:17
@@ -225,10 +225,6 @@ msgstr ""
 
 #: prefs.js:261
 msgid "Cuota en vivo"
-msgstr ""
-
-#: prefs.js:272 prefs.js:274
-msgid "queda"
 msgstr ""
 
 #: prefs.js:291

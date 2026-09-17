@@ -1,17 +1,53 @@
 import Gtk from 'gi://Gtk?version=4.0';
 import Adw from 'gi://Adw?version=1';
 
-const COLOR_OK = [0.18, 0.76, 0.49];
 const COLOR_WARNING = [0.96, 0.76, 0.07];
 const COLOR_ERROR = [0.90, 0.33, 0.30];
-const COLOR_ACCENT = [0.21, 0.52, 0.89];
 
+/* Escala del heatmap (estilo GitHub). El acento se resuelve en tiempo real. */
 const GREEN = [
   [0x0e / 255, 0x44 / 255, 0x29 / 255],
   [0x00 / 255, 0x6d / 255, 0x32 / 255],
   [0x26 / 255, 0xa6 / 255, 0x41 / 255],
   [0x39 / 255, 0xd3 / 255, 0x53 / 255],
 ];
+
+/* Color de acento actual, cacheado y actualizado al cambiar la preferencia. */
+let _accent = [0.21, 0.52, 0.89];
+let _accentHooked = false;
+const _accentListeners = new Set();
+
+function accentColor() {
+  return _accent;
+}
+
+function _refreshAccent() {
+  try {
+    const sm = Adw.StyleManager.get_default();
+    const rgba = sm.accent_color_rgba;
+    if (rgba)
+      _accent = [rgba.red, rgba.green, rgba.blue];
+  } catch (_e) {
+    /* usa el valor anterior */
+  }
+  for (const fn of _accentListeners)
+    fn();
+}
+
+function onAccentChanged(fn) {
+  if (!_accentHooked) {
+    _accentHooked = true;
+    try {
+      Adw.StyleManager.get_default().connect('notify::accent-color', _refreshAccent);
+      Adw.StyleManager.get_default().connect('notify::accent-color-rgba', _refreshAccent);
+    } catch (_e) {
+      /* sin notificaciones de acento */
+    }
+  }
+  _accentListeners.add(fn);
+  _refreshAccent();
+  return () => _accentListeners.delete(fn);
+}
 
 const CSS = `
 .ocu-dot { min-width: 10px; min-height: 10px; border-radius: 999px; }
@@ -38,7 +74,7 @@ function statusKey(pct) {
 
 function colorForPct(pct) {
   const k = statusKey(pct);
-  return k === 'error' ? COLOR_ERROR : k === 'warning' ? COLOR_WARNING : COLOR_OK;
+  return k === 'error' ? COLOR_ERROR : k === 'warning' ? COLOR_WARNING : accentColor();
 }
 
 function heatColor(v, max) {
@@ -181,7 +217,9 @@ function makeMeter(size) {
   area.set_halign(Gtk.Align.CENTER);
   area.set_valign(Gtk.Align.CENTER);
 
-  const state = {frac: 0, value: '—', color: COLOR_OK};
+  const state = {frac: 0, value: '—', color: accentColor()};
+  const off = onAccentChanged(() => area.queue_draw());
+  area.connect('destroy', () => off());
   area.set_draw_func((_area, cr, w, h) => {
     const dark = Adw.StyleManager.get_default().get_dark();
     const cx = w / 2;
@@ -235,7 +273,7 @@ function makeShareBar(fraction) {
     roundedRect(cr, 0, 0, w, h, h / 2);
     cr.fill();
     if (frac > 0.001) {
-      cr.setSourceRGB(...COLOR_ACCENT);
+      cr.setSourceRGB(...accentColor());
       roundedRect(cr, 0, 0, Math.max(h, w * frac), h, h / 2);
       cr.fill();
     }
@@ -433,4 +471,5 @@ function makeStatRow({icon, title, subtitle, barFraction}) {
 }
 
 export {CSS, colorForPct, heatColor, fmtTokens, fmtMetric, fmtReset, heatStorage, computeStreaks,
+  accentColor, onAccentChanged,
   makeMeter, makeYearHeatmap, makeMonthCalendar, makeWeekBars, makeStatRow};

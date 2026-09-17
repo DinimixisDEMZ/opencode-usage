@@ -8,7 +8,7 @@
 
 import {
   fmtTokens, fmtMetric, fmtReset, colorForPct, heatColor,
-  heatStorage, computeStreaks,
+  heatStorage, computeStreaks, accentColor,
 } from '../widgets.js';
 
 let pass = 0;
@@ -42,7 +42,7 @@ eq(fmtMetric(2.7, 'sessions'), '3', 'fmtMetric sessions');
 eq(fmtMetric(1500, 'tokens'), '2K', 'fmtMetric tokens');
 
 /* --- colorForPct --- */
-eq(colorForPct(10), [0.18, 0.76, 0.49], 'colorForPct 10 (verde)');
+eq(colorForPct(10), accentColor(), 'colorForPct 10 (acento)');
 eq(colorForPct(50), [0.96, 0.76, 0.07], 'colorForPct 50 (amarillo)');
 eq(colorForPct(80), [0.90, 0.33, 0.30], 'colorForPct 80 (rojo)');
 

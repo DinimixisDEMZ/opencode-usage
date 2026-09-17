@@ -24,12 +24,56 @@ function metricLabel(key) {
   }
 }
 const BAR_HEIGHT = 8;
-const BAR_COLORS = {
-  ok: [0x26 / 255, 0xa2 / 255, 0x69 / 255],
+const BAR_STATUS_COLORS = {
   warning: [0xe5 / 255, 0xa5 / 255, 0x0a / 255],
   exceeded: [0xe0 / 255, 0x1b / 255, 0x24 / 255],
 };
-const BAR_TRACK = [0.5, 0.5, 0.5, 0.3];
+const BAR_TRACK_ALPHA = 0.25;
+
+/* Color de acento del Shell: [r,g,b] actual y suscripción a cambios. */
+let _shellAccent = [0.21, 0.52, 0.89];
+const _shellAccentListeners = new Set();
+let _shellAccentHooked = false;
+
+function shellAccent() {
+  return _shellAccent;
+}
+
+function _readShellAccent() {
+  try {
+    const pair = St.ThemeContext.get_for_stage(global.stage)?.get_accent_color?.();
+    const rgba = pair?.[0];
+    if (rgba) {
+      const s = rgba.to_string(); // "#rrggbb(ff)"
+      _shellAccent = [
+        parseInt(s.slice(1, 3), 16) / 255,
+        parseInt(s.slice(3, 5), 16) / 255,
+        parseInt(s.slice(5, 7), 16) / 255,
+      ];
+    }
+  } catch (_e) {
+    /* mantiene el último valor */
+  }
+}
+
+function onShellAccentChanged(fn) {
+  if (!_shellAccentHooked) {
+    _shellAccentHooked = true;
+    _readShellAccent();
+    try {
+      St.ThemeContext.get_for_stage(global.stage)
+        .connect('notify::accent-color', () => {
+          _readShellAccent();
+          for (const f of _shellAccentListeners) f();
+        });
+    } catch (_e) {
+      /* sin notificaciones de acento */
+    }
+  }
+  _shellAccentListeners.add(fn);
+  _readShellAccent();
+  return () => _shellAccentListeners.delete(fn);
+}
 
 Gio._promisify(Soup.Session.prototype, 'send_and_read_async', 'send_and_read_finish');
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async', 'communicate_utf8_finish');
@@ -176,18 +220,24 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     return 'ok';
   }
 
+  _fillColor(colorKey) {
+    return BAR_STATUS_COLORS[colorKey] ?? shellAccent();
+  }
+
   _makeBar(pct, colorKey) {
     const area = new St.DrawingArea({style_class: 'ocu-bar', x_expand: true});
     area.set_height(BAR_HEIGHT);
+    const off = onShellAccentChanged(() => area.queue_repaint());
+    area.connect('destroy', () => off());
     area.connect('repaint', () => {
       const cr = area.get_context();
       const [w, h] = area.get_surface_size();
-      cr.setSourceRGBA(...BAR_TRACK);
+      cr.setSourceRGBA(0.5, 0.5, 0.5, BAR_TRACK_ALPHA);
       roundedRect(cr, 0, 0, w, h, h / 2);
       cr.fill();
       const fw = Math.round(w * pct / 100);
       if (fw > 0) {
-        cr.setSourceRGBA(...BAR_COLORS[colorKey], 1);
+        cr.setSourceRGBA(...this._fillColor(colorKey), 1);
         roundedRect(cr, 0, 0, fw, h, h / 2);
         cr.fill();
       }

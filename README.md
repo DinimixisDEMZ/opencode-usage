@@ -78,30 +78,38 @@ La ventana de Preferencias incluye una página **Estadísticas** que lee
 
 Bajo cada medidor se muestra el consumo y, además, **cuánto queda** en % y en
 dólares. La API solo devuelve el porcentaje usado, así que el importe en $ se
-calcula a partir de una **cuota mensual de referencia** configurable en la
-pestaña *General* (por defecto **$60**, el valor más común según la
-[documentación de OpenCode Go](https://opencode.ai/docs/es/go)).
+calcula a partir del **límite mensual del modelo de referencia**.
 
-Según esa documentación, los límites son:
+Los límites son **por modelo** y la documentación oficial los publica. La
+extensión los descarga (botón **Actualizar** en *General → Cuota*) desde el
+`.mdx` de la
+[documentación de OpenCode Go](https://opencode.ai/docs/es/go) y los cachea
+en `~/.cache/opencode-usage/go-models.json`. El *modelo de referencia* puede
+elegirse a mano o dejarse en **Automático** (el modelo Go más usado este mes
+según la BD local).
 
-| Ventana | Fracción de la cuota mensual |
+Fracciones de la cuota mensual (según la documentación):
+
+| Ventana | Fracción |
 |---|---|
 | 5 horas | 20% |
 | Semanal | 50% |
 | Mensual | 100% |
 
-`restante$ = cuota_mensual × fracción × (1 − %usado / 100)`
+`restante$ = límite_mensual(modelo) × fracción × (1 − %usado / 100)`
 
-Nota: los límites reales son **por modelo** (la mayoría $60, algunos $15/$30)
-y la API no expone el desglose por modelo, así que el restante es una
-referencia global ajustable.
+Si no hay modelos cargados, se usa la **cuota mensual de respaldo**
+configurable en *General*.
+
+Nota: el % de la API es global (no por modelo), así que el restante es una
+referencia frente al modelo elegido.
 
 ## Notas
 
-- El plan Zen no expone todavía un endpoint de cuota (`/zen/v1/usage`
-  responde 404); si se activa su switch aparecerá cuando exista.
+- La extensión es exclusiva de **OpenCode Go** (el plan Zen no expone endpoint
+  de cuota).
 - El porcentaje que devuelve la API está redondeado (p. ej. `2` frente al
-  `1.1%` que muestra la web); para laExtensión es el dato oficial de la API.
+  `1.1%` que muestra la web); es el dato oficial de la API.
 - Colores por umbral de uso: verde (<50 %), amarillo (50–79 %) y rojo
   (≥80 %); el `status` que devuelve la API (`warning`/`exceeded`) tiene
   prioridad.

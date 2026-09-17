@@ -7,6 +7,93 @@ Gio._promisify(Soup.Session.prototype, 'send_and_read_async', 'send_and_read_fin
 
 const DB_PATH = () => GLib.get_user_data_dir() + '/opencode/opencode.db';
 const AUTH_PATH = () => GLib.get_home_dir() + '/.local/share/opencode/auth.json';
+const CACHE_DIR = () => GLib.get_user_cache_dir() + '/opencode-usage';
+const MODELS_CACHE = () => CACHE_DIR() + '/go-models.json';
+const GO_MODELS_DOC = 'https://raw.githubusercontent.com/anomalyco/opencode/dev/packages/web/src/content/docs/es/go.mdx';
+
+const MOST_USED_SQL = `
+SELECT json_extract(model, '$.id') AS m, COUNT(*) AS n
+  FROM session
+ WHERE json_extract(model, '$.providerID') = 'opencode-go'
+   AND strftime('%Y-%m', time_updated/1000, 'unixepoch', 'localtime')
+     = strftime('%Y-%m', 'now', 'localtime')
+ GROUP BY m ORDER BY n DESC LIMIT 1;`;
+
+function normalizeModel(s) {
+  return String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+/* Extrae {model, limit} de la tabla markdown de la documentación de Go. */
+function parseModelLimits(text) {
+  const out = [];
+  for (const line of text.split('\n')) {
+    const t = line.trim();
+    if (!t.startsWith('|'))
+      continue;
+    const cells = t.split('|').map(c => c.trim());
+    const model = cells[1] ?? '';
+    if (!model || /^[-:]+$/.test(model) || ['modelo', 'model'].includes(model.toLowerCase()))
+      continue;
+    const limitCell = cells[cells.length - 2] ?? '';
+    const nums = [...limitCell.matchAll(/\$(\d+(?:\.\d+)?)/g)].map(m => Number(m[1]));
+    if (nums.length === 0)
+      continue;
+    out.push({model, limit: Math.max(...nums)});
+  }
+  return out;
+}
+
+function matchModel(models, id) {
+  const n = normalizeModel(id);
+  if (!n || !models?.length)
+    return null;
+  return models.find(m => normalizeModel(m.model) === n)
+    ?? models.find(m => normalizeModel(m.model).startsWith(n))
+    ?? models.find(m => n.startsWith(normalizeModel(m.model)))
+    ?? null;
+}
+
+function loadModelLimits() {
+  try {
+    const [, contents] = Gio.File.new_for_path(MODELS_CACHE()).load_contents(null);
+    return JSON.parse(new TextDecoder().decode(contents));
+  } catch (_e) {
+    return null;
+  }
+}
+
+function saveModelLimits(models) {
+  try {
+    GLib.mkdir_with_parents(CACHE_DIR(), 0o755);
+    const data = {fetchedAt: new Date().toISOString(), models};
+    Gio.File.new_for_path(MODELS_CACHE()).replace_contents(
+      new TextEncoder().encode(JSON.stringify(data)), null, false,
+      Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+  } catch (_e) {
+    /* sin caché */
+  }
+}
+
+async function mostUsedGoModel() {
+  try {
+    const rows = await query(MOST_USED_SQL);
+    return rows?.[0]?.m ?? null;
+  } catch (_e) {
+    return null;
+  }
+}
+
+async function fetchModelLimits(settings) {
+  const session = new Soup.Session({timeout: 20});
+  session.set_user_agent(await resolveUserAgent(settings));
+  const msg = Soup.Message.new('GET', GO_MODELS_DOC);
+  msg.request_headers.append('Accept', 'text/plain');
+  const bytes = await session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null);
+  const models = parseModelLimits(new TextDecoder().decode(bytes.get_data()));
+  if (models.length === 0)
+    throw new Error('no se pudieron parsear los modelos de la documentación');
+  return models;
+}
 
 async function query(sql) {
   const db = DB_PATH();
@@ -100,4 +187,6 @@ SELECT date(time_updated/1000, 'unixepoch', 'localtime') AS dia,
        >= CAST(strftime('%s', 'now', '-364 days') AS INTEGER)
  GROUP BY dia;`;
 
-export {query, fetchUsage, resolveUserAgent, PERIODS_SQL, MODELS_SQL, PROJECTS_SQL, HEATMAP_SQL};
+export {query, fetchUsage, resolveUserAgent, PERIODS_SQL, MODELS_SQL, PROJECTS_SQL, HEATMAP_SQL,
+  parseModelLimits, normalizeModel, matchModel, loadModelLimits, saveModelLimits,
+  mostUsedGoModel, fetchModelLimits};

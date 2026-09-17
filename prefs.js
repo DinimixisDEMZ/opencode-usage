@@ -1,10 +1,11 @@
-import Adw from 'gi://Adw';
-import Gtk from 'gi://Gtk';
-import Gdk from 'gi://Gdk';
+import Adw from 'gi://Adw?version=1';
+import Gtk from 'gi://Gtk?version=4.0';
+import Gdk from 'gi://Gdk?version=4.0';
 import GLib from 'gi://GLib';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {query, fetchUsage, PERIODS_SQL, MODELS_SQL, PROJECTS_SQL, HEATMAP_SQL} from './data.js';
+import {query, fetchUsage, PERIODS_SQL, MODELS_SQL, PROJECTS_SQL, HEATMAP_SQL,
+  loadModelLimits, saveModelLimits, fetchModelLimits, matchModel, mostUsedGoModel} from './data.js';
 import {
   CSS, colorForPct, fmtTokens, fmtReset, heatStorage, computeStreaks,
   makeMeter, makeYearHeatmap, makeMonthCalendar, makeWeekBars, makeStatRow,
@@ -53,18 +54,66 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       row.add_suffix(sw);
       groupUi.add(row);
     };
-    addSwitch('show-go', 'OpenCode Go', 'Plan de bajo coste (api.opencode.ai/zen/go)');
-    addSwitch('show-zen', 'OpenCode Zen', 'Plan Zen (requiere endpoint de cuota disponible)');
+    addSwitch('show-go', 'Mostrar uso de OpenCode Go', 'Sección en el menú del reloj');
 
     page.add(groupUi);
 
     const groupQuota = new Adw.PreferencesGroup({
       title: 'Cuota',
-      description: 'Los límites de 5 horas y semanal son el 20% y el 50% del mensual (según la documentación de OpenCode Go).',
+      description: 'Los límites de 5h y semanal son el 20% y el 50% del mensual (documentación de OpenCode Go).',
     });
+
+    const rowModel = new Adw.ComboRow({
+      title: 'Modelo de referencia',
+      subtitle: 'Determina la cuota mensual con la que se calcula el restante',
+    });
+    const quotaHint = (n, when) => n === 0
+      ? 'Pulsa "Actualizar" para cargar los modelos y sus cuotas desde la documentación oficial.'
+      : `${n} modelos cargados${when ? ' · ' + when.slice(0, 10) : ''} · 5h 20% · semanal 50% · mensual 100%.`;
+
+    const rebuildModelList = () => {
+      const cache = loadModelLimits();
+      const models = cache?.models ?? [];
+      const list = new Gtk.StringList();
+      list.append('Automático (modelo más usado)');
+      for (const m of models)
+        list.append(`${m.model} — $${m.limit}`);
+      rowModel.set_model(list);
+      const current = settings.get_string('reference-model');
+      const i = current ? models.findIndex(m => m.model === current) : -1;
+      rowModel.set_selected(i >= 0 ? i + 1 : 0);
+      groupQuota.set_description(quotaHint(models.length, cache?.fetchedAt));
+    };
+    rowModel.connect('notify::selected', () => {
+      const models = loadModelLimits()?.models ?? [];
+      const sel = rowModel.get_selected();
+      settings.set_string('reference-model',
+        sel === 0 ? '' : (models[sel - 1]?.model ?? ''));
+    });
+
+    const rowRefresh = new Adw.ActionRow({
+      title: 'Modelos y cuotas',
+      subtitle: 'Desde la documentación oficial de OpenCode Go',
+    });
+    const btnRefresh = new Gtk.Button({label: 'Actualizar', valign: Gtk.Align.CENTER});
+    btnRefresh.connect('clicked', async () => {
+      btnRefresh.set_sensitive(false);
+      btnRefresh.set_label('…');
+      try {
+        saveModelLimits(await fetchModelLimits(settings));
+        rebuildModelList();
+      } catch (e) {
+        rowRefresh.set_subtitle(`Error: ${e.message}`);
+      } finally {
+        btnRefresh.set_label('Actualizar');
+        btnRefresh.set_sensitive(true);
+      }
+    });
+    rowRefresh.add_suffix(btnRefresh);
+
     const rowQuota = new Adw.SpinRow({
-      title: 'Cuota mensual de referencia (US$)',
-      subtitle: 'Límite mensual del modelo; ajusta según tu dashboard',
+      title: 'Cuota mensual de respaldo (US$)',
+      subtitle: 'Se usa si no hay modelos cargados',
       digits: 2,
       adjustment: new Gtk.Adjustment({
         lower: 0, upper: 1000, step_increment: 5,
@@ -74,7 +123,11 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     rowQuota.connect('notify::value', () => {
       settings.set_double('quota-monthly', rowQuota.value);
     });
+
+    groupQuota.add(rowModel);
+    groupQuota.add(rowRefresh);
     groupQuota.add(rowQuota);
+    rebuildModelList();
     page.add(groupQuota);
 
     return page;
@@ -176,10 +229,24 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       remainLabels[key] = remainLabel;
     }
 
+    let effLimit = null;
+    let effLabel = '';
+
+    const resolveQuota = async () => {
+      const cache = loadModelLimits();
+      let refId = settings.get_string('reference-model');
+      if (!refId)
+        refId = await mostUsedGoModel();
+      const hit = cache ? matchModel(cache.models, refId) : null;
+      effLimit = hit ? hit.limit : null;
+      effLabel = hit ? `${hit.model} · $${hit.limit}`
+        : `respaldo $${settings.get_double('quota-monthly').toFixed(2)}`;
+    };
+
     const updateRemaining = () => {
-      const quota = settings.get_double('quota-monthly');
-      if (lastUsage && quota > 0)
-        groupQuota.set_description(`Cuota en vivo · referencia mensual $${quota.toFixed(2)} (5h 20% · semanal 50%)`);
+      const quota = effLimit ?? settings.get_double('quota-monthly');
+      if (lastUsage)
+        groupQuota.set_description(`Cuota en vivo · ${effLabel || `$${quota.toFixed(2)}`} · 5h 20% · sem 50%`);
       for (const [key] of METRIC_INFO) {
         if (!lastUsage?.[key]) {
           remainLabels[key].set_label('');
@@ -197,6 +264,10 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       }
     };
     settings.connect('changed::quota-monthly', updateRemaining);
+    settings.connect('changed::reference-model', async () => {
+      await resolveQuota();
+      updateRemaining();
+    });
 
     meterRow.set_child(meterBox);
     groupQuota.add(meterRow);
@@ -329,6 +400,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
           resetLabels[key].set_label(reset ? `se reinicia en ${reset}` : '');
         }
         lastUsage = usage;
+        await resolveQuota();
         updateRemaining();
       } catch (e) {
         groupQuota.set_description(`No disponible: ${e.message}`);

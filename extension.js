@@ -8,14 +8,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 const AUTH_PATH = '/.local/share/opencode/auth.json';
-const USAGE_URL = {
-  go: 'https://opencode.ai/zen/go/v1/usage',
-  zen: 'https://opencode.ai/zen/v1/usage',
-};
-const AUTH_KEY = {
-  go: 'opencode-go',
-  zen: 'opencode',
-};
+const USAGE_URL = 'https://opencode.ai/zen/go/v1/usage';
+const AUTH_KEY = 'opencode-go';
 const METRICS = [
   ['rolling', 'Uso de 5 horas'],
   ['weekly', 'Uso Semanal'],
@@ -85,8 +79,8 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     this.add_style_class_name('ocu-section');
     this._ext = extension;
     this._settings = extension.getSettings();
-    this._data = {};
-    this._planError = {};
+    this._usage = null;
+    this._usageError = null;
     this._localStats = null;
     this._refreshToken = 0;
     this._session = new Soup.Session({timeout: 15});
@@ -101,16 +95,8 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     this.x_expand = true;
 
     this._settings.connect('changed::show-go', () => this._refresh());
-    this._settings.connect('changed::show-zen', () => this._refresh());
     this._settings.connect('changed::user-agent', () => this._refresh());
     this._settings.connect('changed::detect-version', () => this._refresh());
-  }
-
-  _plans() {
-    const plans = [];
-    if (this._settings.get_boolean('show-go')) plans.push('go');
-    if (this._settings.get_boolean('show-zen')) plans.push('zen');
-    return plans;
   }
 
   _readAuth() {
@@ -123,11 +109,11 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     }
   }
 
-  async _fetchPlan(plan) {
+  async _fetchUsage() {
     const auth = this._readAuth();
-    const key = auth?.[AUTH_KEY[plan]]?.key;
-    if (!key) throw new Error(`sin API key de ${plan} en auth.json`);
-    const msg = Soup.Message.new('GET', USAGE_URL[plan]);
+    const key = auth?.[AUTH_KEY]?.key;
+    if (!key) throw new Error('sin API key de OpenCode Go en auth.json');
+    const msg = Soup.Message.new('GET', USAGE_URL);
     msg.request_headers.append('Authorization', `Bearer ${key}`);
     msg.request_headers.append('x-opencode-client', 'cli');
     msg.request_headers.append('Accept', 'application/json');
@@ -170,20 +156,19 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     const token = ++this._refreshToken;
     const stats = await this._readLocalStats();
     this._session.set_user_agent(this._userAgent(stats?.version));
-    const plans = this._plans();
-    const data = {};
-    const errors = {};
-    await Promise.all(plans.map(async p => {
+    let usage = null;
+    let usageError = null;
+    if (this._settings.get_boolean('show-go')) {
       try {
-        data[p] = await this._fetchPlan(p);
+        usage = await this._fetchUsage();
       } catch (e) {
-        errors[p] = String(e.message ?? e);
+        usageError = String(e.message ?? e);
       }
-    }));
+    }
     if (token !== this._refreshToken)
       return; // hay una actualización más reciente en curso
-    this._data = data;
-    this._planError = errors;
+    this._usage = usage;
+    this._usageError = usageError;
     this._localStats = stats;
     this._rebuild();
   }
@@ -252,57 +237,45 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
 
     this._contentBox.add_child(this._makeHeader());
 
-    const plans = this._plans();
-    if (plans.length === 0) {
+    if (!this._settings.get_boolean('show-go')) {
       this._contentBox.add_child(new St.Label({
-        text: '  Ningún plan activado en Preferencias.',
+        text: '  OpenCode Go desactivado en Preferencias.',
         style_class: 'ocu-sub',
       }));
       return;
     }
 
-    for (const plan of plans) {
-      const usage = this._data?.[plan];
+    if (!this._usage) {
+      this._contentBox.add_child(new St.Label({
+        text: `  No disponible: ${this._usageError ?? 'sin datos'}`,
+        style_class: 'ocu-sub',
+      }));
+      return;
+    }
 
-      if (plans.length > 1) {
-        this._contentBox.add_child(new St.Label({
-          text: plan === 'go' ? 'Go' : 'Zen',
-          style_class: 'ocu-plan-title',
-        }));
-      }
+    for (const [key, label] of METRICS) {
+      const m = this._usage[key];
+      if (!m) continue;
+      const pct = Math.min(100, m.percent ?? 0);
 
-      if (!usage) {
-        this._contentBox.add_child(new St.Label({
-          text: `  No disponible: ${this._planError?.[plan] ?? 'sin datos'}`,
-          style_class: 'ocu-sub',
-        }));
-        continue;
-      }
+      const row = new St.BoxLayout({vertical: true});
+      const rowTop = new St.BoxLayout();
+      const nameLabel = new St.Label({text: label, style_class: 'ocu-row-label', x_expand: true});
+      const pctLabel = new St.Label({text: `${pct}%`});
+      rowTop.add_child(nameLabel);
+      rowTop.add_child(pctLabel);
 
-      for (const [key, label] of METRICS) {
-        const m = usage[key];
-        if (!m) continue;
-        const pct = Math.min(100, m.percent ?? 0);
+      const bar = this._makeBar(pct, this._fillKey(m.status, pct));
 
-        const row = new St.BoxLayout({vertical: true});
-        const rowTop = new St.BoxLayout();
-        const nameLabel = new St.Label({text: label, style_class: 'ocu-row-label', x_expand: true});
-        const pctLabel = new St.Label({text: `${pct}%`});
-        rowTop.add_child(nameLabel);
-        rowTop.add_child(pctLabel);
+      const sub = new St.Label({
+        text: `  ${fmtRemaining(m.resetsAt)}`,
+        style_class: 'ocu-sub',
+      });
 
-        const bar = this._makeBar(pct, this._fillKey(m.status, pct));
-
-        const sub = new St.Label({
-          text: `  ${fmtRemaining(m.resetsAt)}`,
-          style_class: 'ocu-sub',
-        });
-
-        row.add_child(rowTop);
-        row.add_child(bar);
-        row.add_child(sub);
-        this._contentBox.add_child(row);
-      }
+      row.add_child(rowTop);
+      row.add_child(bar);
+      row.add_child(sub);
+      this._contentBox.add_child(row);
     }
 
     const footer = this._makeFooter();

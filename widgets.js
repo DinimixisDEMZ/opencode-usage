@@ -1,5 +1,5 @@
-import Gtk from 'gi://Gtk';
-import Adw from 'gi://Adw';
+import Gtk from 'gi://Gtk?version=4.0';
+import Adw from 'gi://Adw?version=1';
 
 const COLOR_OK = [0.18, 0.76, 0.49];
 const COLOR_WARNING = [0.96, 0.76, 0.07];
@@ -432,5 +432,5 @@ function makeStatRow({icon, title, subtitle, barFraction}) {
   return row;
 }
 
-export {CSS, colorForPct, fmtTokens, fmtReset, heatStorage, computeStreaks,
+export {CSS, colorForPct, heatColor, fmtTokens, fmtMetric, fmtReset, heatStorage, computeStreaks,
   makeMeter, makeYearHeatmap, makeMonthCalendar, makeWeekBars, makeStatRow};

@@ -4,6 +4,10 @@ EXT_DIR := $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
 build-schemas:
 	glib-compile-schemas --strict schemas
 
+test:
+	gjs -m tests/test-widgets.js
+	gjs -m tests/test-data.js
+
 install: build-schemas
 	mkdir -p $(EXT_DIR)
 	cp -r metadata.json extension.js prefs.js data.js widgets.js stylesheet.css schemas icons $(EXT_DIR)/

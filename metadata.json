@@ -1,7 +1,7 @@
 {
   "uuid": "opencode-usage@dinimixis",
   "name": "OpenCode Usage",
-  "description": "Muestra la cuota restante de tu suscripción OpenCode (Go/Zen) tal y como se ve en el dashboard de opencode.ai",
+  "description": "Muestra la cuota restante de tu suscripción OpenCode Go tal y como se ve en el dashboard de opencode.ai",
   "shell-version": ["45", "46", "47", "48", "49", "50"],
   "url": "https://github.com/dinimixis/opencode-usage",
   "settings-schema": "org.gnome.shell.extensions.opencode-usage"

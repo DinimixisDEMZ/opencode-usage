@@ -119,14 +119,33 @@ referencia frente al modelo elegido.
 ```
 opencode-usage/
 ├── metadata.json
-├── extension.js
-├── prefs.js
+├── extension.js      # sección en el menú del reloj (GNOME Shell)
+├── prefs.js          # ventana de Preferencias (UI)
+├── data.js           # acceso a datos (API, SQLite, docs, caché)
+├── widgets.js        # helpers y widgets Cairo (medidor, heatmap, barras)
 ├── stylesheet.css
 ├── Makefile
 ├── icons/            # iconos simbólicos (GNOME Icon Development Kit, CC0)
+├── po/               # traducciones (.pot y .po; en.po)
+├── locale/           # .mo compilados (generado por make)
+├── tests/            # pruebas de funciones puras (gjs -m)
 └── schemas/
     └── org.gnome.shell.extensions.opencode-usage.gschema.xml
 ```
+
+## Traducciones
+
+La extensión usa gettext con dominio `opencode-usage@dinimixis`. Las cadenas
+están en **español como idioma base**; `po/en.po` contiene la traducción al
+inglés. Para regenerar:
+
+```sh
+make pot          # extrae las cadenas a po/opencode-usage.pot
+make translations # compila po/*.po a locale/<lang>/LC_MESSAGES/
+```
+
+Para añadir un idioma: `msginit -i po/opencode-usage.pot -l <lang> -o po/<lang>.po`,
+traducir y `make translations`.
 
 ## Iconos
 

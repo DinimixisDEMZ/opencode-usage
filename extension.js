@@ -3,18 +3,25 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Soup from 'gi://Soup?version=3.0';
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 const AUTH_PATH = '/.local/share/opencode/auth.json';
 const USAGE_URL = 'https://opencode.ai/zen/go/v1/usage';
 const AUTH_KEY = 'opencode-go';
-const METRICS = [
-  ['rolling', 'Uso de 5 horas'],
-  ['weekly', 'Uso Semanal'],
-  ['monthly', 'Uso Mensual'],
-];
+const METRICS_KEYS = ['rolling', 'weekly', 'monthly'];
+
+function metricLabel(key) {
+  switch (key) {
+    case 'rolling':
+      return _('Uso de 5 horas');
+    case 'weekly':
+      return _('Uso Semanal');
+    default:
+      return _('Uso Mensual');
+  }
+}
 const BAR_HEIGHT = 8;
 const BAR_COLORS = {
   ok: [0x26 / 255, 0xa2 / 255, 0x69 / 255],
@@ -63,13 +70,13 @@ function fmtRemaining(resetsAt) {
   const t = Date.parse(resetsAt);
   if (Number.isNaN(t)) return '';
   const s = Math.max(0, Math.round((t - Date.now()) / 1000));
-  if (s === 0) return 'reiniciando...';
+  if (s === 0) return _('reiniciando...');
   const d = Math.floor(s / 86400);
   const h = Math.floor((s % 86400) / 3600);
   const m = Math.floor((s % 3600) / 60);
-  if (d > 0) return `se reinicia en ${d}d ${h}h`;
-  if (h > 0) return `se reinicia en ${h}h ${m}m`;
-  return `se reinicia en ${m}m`;
+  if (d > 0) return _('se reinicia en') + ` ${d}${_('d')} ${h}${_('h')}`;
+  if (h > 0) return _('se reinicia en') + ` ${h}${_('h')} ${m}${_('m')}`;
+  return _('se reinicia en') + ` ${m}${_('m')}`;
 }
 
 const OpenCodeUsageSection = GObject.registerClass(
@@ -112,14 +119,14 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
   async _fetchUsage() {
     const auth = this._readAuth();
     const key = auth?.[AUTH_KEY]?.key;
-    if (!key) throw new Error('sin API key de OpenCode Go en auth.json');
+    if (!key) throw new Error(_('sin API key de OpenCode Go en auth.json'));
     const msg = Soup.Message.new('GET', USAGE_URL);
     msg.request_headers.append('Authorization', `Bearer ${key}`);
     msg.request_headers.append('x-opencode-client', 'cli');
     msg.request_headers.append('Accept', 'application/json');
     const bytes = await this._session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null);
     const body = JSON.parse(new TextDecoder().decode(bytes.get_data()));
-    if (!body.usage) throw new Error('respuesta inesperada');
+    if (!body.usage) throw new Error(_('respuesta inesperada'));
     return body.usage;
   }
 
@@ -220,14 +227,14 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
   _makeHeader() {
     const header = new St.BoxLayout({style_class: 'ocu-header-row', x_expand: true});
     header.add_child(new St.Label({
-      text: 'Uso de OpenCode',
+      text: _('Uso de OpenCode'),
       style_class: 'ocu-header',
       x_expand: true,
     }));
     header.add_child(this._makeIconButton(
-      'view-refresh-symbolic', 'Actualizar', () => this.refresh()));
+      'view-refresh-symbolic', _('Actualizar'), () => this.refresh()));
     header.add_child(this._makeIconButton(
-      'preferences-system-symbolic', 'Preferencias',
+      'preferences-system-symbolic', _('Preferencias'),
       () => this._ext.openPreferences()?.catch?.(() => {})));
     return header;
   }
@@ -239,7 +246,7 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
 
     if (!this._settings.get_boolean('show-go')) {
       this._contentBox.add_child(new St.Label({
-        text: '  OpenCode Go desactivado en Preferencias.',
+        text: '  ' + _('OpenCode Go desactivado en Preferencias.'),
         style_class: 'ocu-sub',
       }));
       return;
@@ -247,20 +254,21 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
 
     if (!this._usage) {
       this._contentBox.add_child(new St.Label({
-        text: `  No disponible: ${this._usageError ?? 'sin datos'}`,
+        text: '  ' + _('No disponible') + ': ' + (this._usageError ?? _('sin datos')),
         style_class: 'ocu-sub',
       }));
       return;
     }
 
-    for (const [key, label] of METRICS) {
+    for (const key of METRICS_KEYS) {
+      const label = metricLabel(key);
       const m = this._usage[key];
       if (!m) continue;
       const pct = Math.min(100, m.percent ?? 0);
 
       const row = new St.BoxLayout({vertical: true});
       const rowTop = new St.BoxLayout();
-      const nameLabel = new St.Label({text: label, style_class: 'ocu-row-label', x_expand: true});
+      const nameLabel = new St.Label({text: _(label), style_class: 'ocu-row-label', x_expand: true});
       const pctLabel = new St.Label({text: `${pct}%`});
       rowTop.add_child(nameLabel);
       rowTop.add_child(pctLabel);
@@ -292,13 +300,13 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
       x_expand: true,
     });
     const today = new St.Label({
-      text: `Hoy $${s.todayCost} · ${fmtTokens(s.todayTokens)} tok`,
+      text: _('Hoy') + ` $${s.todayCost} · ${fmtTokens(s.todayTokens)} ${_('tok')}`,
       style_class: 'ocu-sub',
       x_expand: true,
     });
     today.clutter_text.ellipsize = 3; // Pango.EllipsizeMode.END
     const month = new St.Label({
-      text: `Mes $${s.monthCost} · ${fmtTokens(s.monthTokens)} tok`,
+      text: _('Mes') + ` $${s.monthCost} · ${fmtTokens(s.monthTokens)} ${_('tok')}`,
       style_class: 'ocu-sub',
     });
     box.add_child(today);
@@ -314,6 +322,8 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
 
 export default class OpenCodeUsageExtension extends Extension {
   enable() {
+    this.initTranslations();
+
     const dateMenu = Main.panel.statusArea.dateMenu;
     if (!dateMenu) {
       console.warn('[opencode-usage] no se encontró el menú de fecha/notificaciones');

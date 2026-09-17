@@ -2,7 +2,7 @@ import Adw from 'gi://Adw?version=1';
 import Gtk from 'gi://Gtk?version=4.0';
 import Gdk from 'gi://Gdk?version=4.0';
 import GLib from 'gi://GLib';
-import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {query, fetchUsage, PERIODS_SQL, MODELS_SQL, PROJECTS_SQL, HEATMAP_SQL,
   loadModelLimits, saveModelLimits, fetchModelLimits, matchModel, mostUsedGoModel} from './data.js';
@@ -11,8 +11,19 @@ import {
   makeMeter, makeYearHeatmap, makeMonthCalendar, makeWeekBars, makeStatRow,
 } from './widgets.js';
 
+const periodName = (p) => {
+  switch (p) {
+    case 'Hoy': return _('Hoy');
+    case '7 días': return _('7 días');
+    case 'Este mes': return _('Este mes');
+    case 'Global': return _('Global');
+    default: return p;
+  }
+};
+
 export default class OpenCodeUsagePreferences extends ExtensionPreferences {
   fillPreferencesWindow(window) {
+    this.initTranslations();
     const settings = this.getSettings();
     window.set_search_enabled(false);
 
@@ -40,12 +51,13 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     window.add(this._buildAdvancedPage(settings));
   }
 
+
   _buildGeneralPage(settings) {
     const page = new Adw.PreferencesPage({
-      title: 'General',
+      title: _('General'),
       icon_name: 'ocu-settings-symbolic',
     });
-    const groupUi = new Adw.PreferencesGroup({title: 'Planes mostrados'});
+    const groupUi = new Adw.PreferencesGroup({title: _('Planes mostrados')});
 
     const addSwitch = (key, title, subtitle) => {
       const row = new Adw.ActionRow({title, subtitle});
@@ -54,28 +66,28 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       row.add_suffix(sw);
       groupUi.add(row);
     };
-    addSwitch('show-go', 'Mostrar uso de OpenCode Go', 'Sección en el menú del reloj');
+    addSwitch('show-go', _('Mostrar uso de OpenCode Go'), _('Sección en el menú del reloj'));
 
     page.add(groupUi);
 
     const groupQuota = new Adw.PreferencesGroup({
-      title: 'Cuota',
-      description: 'Los límites de 5h y semanal son el 20% y el 50% del mensual (documentación de OpenCode Go).',
+      title: _('Cuota'),
+      description: _('Los límites de 5h y semanal son el 20% y el 50% del mensual (documentación de OpenCode Go).'),
     });
 
     const rowModel = new Adw.ComboRow({
-      title: 'Modelo de referencia',
-      subtitle: 'Determina la cuota mensual con la que se calcula el restante',
+      title: _('Modelo de referencia'),
+      subtitle: _('Determina la cuota mensual con la que se calcula el restante'),
     });
     const quotaHint = (n, when) => n === 0
-      ? 'Pulsa "Actualizar" para cargar los modelos y sus cuotas desde la documentación oficial.'
-      : `${n} modelos cargados${when ? ' · ' + when.slice(0, 10) : ''} · 5h 20% · semanal 50% · mensual 100%.`;
+      ? _('Pulsa "Actualizar" para cargar los modelos y sus cuotas desde la documentación oficial.')
+      : `${n} ${_('modelos cargados')}${when ? ' · ' + when.slice(0, 10) : ''} · 5h 20% · semanal 50% · mensual 100%.`;
 
     const rebuildModelList = () => {
       const cache = loadModelLimits();
       const models = cache?.models ?? [];
       const list = new Gtk.StringList();
-      list.append('Automático (modelo más usado)');
+      list.append(_('Automático (modelo más usado)'));
       for (const m of models)
         list.append(`${m.model} — $${m.limit}`);
       rowModel.set_model(list);
@@ -92,10 +104,10 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     });
 
     const rowRefresh = new Adw.ActionRow({
-      title: 'Modelos y cuotas',
-      subtitle: 'Desde la documentación oficial de OpenCode Go',
+      title: _('Modelos y cuotas'),
+      subtitle: _('Desde la documentación oficial de OpenCode Go'),
     });
-    const btnRefresh = new Gtk.Button({label: 'Actualizar', valign: Gtk.Align.CENTER});
+    const btnRefresh = new Gtk.Button({label: _('Actualizar'), valign: Gtk.Align.CENTER});
     btnRefresh.connect('clicked', async () => {
       btnRefresh.set_sensitive(false);
       btnRefresh.set_label('…');
@@ -103,7 +115,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
         saveModelLimits(await fetchModelLimits(settings));
         rebuildModelList();
       } catch (e) {
-        rowRefresh.set_subtitle(`Error: ${e.message}`);
+        rowRefresh.set_subtitle(_('Error') + ': ' + e.message);
       } finally {
         btnRefresh.set_label('Actualizar');
         btnRefresh.set_sensitive(true);
@@ -112,8 +124,8 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     rowRefresh.add_suffix(btnRefresh);
 
     const rowQuota = new Adw.SpinRow({
-      title: 'Cuota mensual de respaldo (US$)',
-      subtitle: 'Se usa si no hay modelos cargados',
+      title: _('Cuota mensual de respaldo (US$)'),
+      subtitle: _('Se usa si no hay modelos cargados'),
       digits: 2,
       adjustment: new Gtk.Adjustment({
         lower: 0, upper: 1000, step_increment: 5,
@@ -135,17 +147,17 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
 
   _buildAdvancedPage(settings) {
     const page = new Adw.PreferencesPage({
-      title: 'Avanzado',
+      title: _('Avanzado'),
       icon_name: 'ocu-sliders-symbolic',
     });
     const groupAdv = new Adw.PreferencesGroup({
-      title: 'Red',
-      description: 'Cloudflare bloquea User-Agents genéricos; hay que imitar el del CLI de opencode.',
+      title: _('Red'),
+      description: _('Cloudflare bloquea User-Agents genéricos; hay que imitar el del CLI de opencode.'),
     });
 
     const rowDetect = new Adw.ActionRow({
-      title: 'Detectar versión de OpenCode',
-      subtitle: 'Usa opencode/x.y.z (de la última sesión) como User-Agent',
+      title: _('Detectar versión de OpenCode'),
+      subtitle: _('Usa opencode/x.y.z (de la última sesión) como User-Agent'),
     });
     const swDetect = new Gtk.Switch({
       active: settings.get_boolean('detect-version'),
@@ -155,7 +167,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     rowDetect.add_suffix(swDetect);
     groupAdv.add(rowDetect);
 
-    const rowUa = new Adw.EntryRow({title: 'User-Agent (respaldo)'});
+    const rowUa = new Adw.EntryRow({title: _('User-Agent (respaldo)')});
     rowUa.set_text(settings.get_string('user-agent'));
     rowUa.connect('notify::text', () => settings.set_string('user-agent', rowUa.text));
     rowUa.set_sensitive(!settings.get_boolean('detect-version'));
@@ -170,20 +182,20 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
 
   _buildStatsPage(settings) {
     const page = new Adw.PreferencesPage({
-      title: 'Estadísticas',
+      title: _('Estadísticas'),
       icon_name: 'ocu-graph-symbolic',
     });
 
     /* --- Cuota: medidores + chips + leyenda --- */
     const groupQuota = new Adw.PreferencesGroup({
-      title: 'Uso actual de OpenCode Go',
-      description: 'Cuota en vivo desde la API',
+      title: _('Uso actual de OpenCode Go'),
+      description: _('Cuota en vivo desde la API'),
     });
 
     const METRIC_INFO = [
-      ['rolling', '5 horas'],
-      ['weekly', 'Semanal'],
-      ['monthly', 'Mensual'],
+      ['rolling', _('5 horas')],
+      ['weekly', _('Semanal')],
+      ['monthly', _('Mensual')],
     ];
     const meters = {};
     const resetLabels = {};
@@ -246,7 +258,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     const updateRemaining = () => {
       const quota = effLimit ?? settings.get_double('quota-monthly');
       if (lastUsage)
-        groupQuota.set_description(`Cuota en vivo · ${effLabel || `$${quota.toFixed(2)}`} · 5h 20% · sem 50%`);
+        groupQuota.set_description(`${_('Cuota en vivo')} · ${effLabel || `$${quota.toFixed(2)}`} · 5h 20% · sem 50%`);
       for (const [key] of METRIC_INFO) {
         if (!lastUsage?.[key]) {
           remainLabels[key].set_label('');
@@ -257,9 +269,9 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
         if (quota > 0) {
           const limit = quota * QUOTA_FRACTION[key];
           const usd = limit * remainPct / 100;
-          remainLabels[key].set_label(`queda ${remainPct}%  ·  $${usd.toFixed(2)}`);
+          remainLabels[key].set_label(`${_('queda')} ${remainPct}%  ·  $${usd.toFixed(2)}`);
         } else {
-          remainLabels[key].set_label(`queda ${remainPct}%`);
+          remainLabels[key].set_label(`${_('queda')} ${remainPct}%`);
         }
       }
     };
@@ -276,7 +288,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     /* --- Actividad conmutable (Año / Mes / Semana · métrica) --- */
     const heat = heatStorage();
 
-    const groupHeat = new Adw.PreferencesGroup({title: 'Actividad'});
+    const groupHeat = new Adw.PreferencesGroup({title: _('Actividad')});
 
     const heatRow = new Adw.PreferencesRow({activatable: false});
     const heatBox = new Gtk.Box({
@@ -320,14 +332,14 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       }};
     };
 
-    const viewNames = [['year', 'Año'], ['month', 'Mes'], ['week', 'Semana']];
+    const viewNames = [['year', _('Año')], ['month', _('Mes')], ['week', _('Semana')]];
     const viewPills = mkPills(viewNames, name => stack.set_visible_child_name(name));
     stack.connect('notify::visible-child-name', () => {
       viewPills.select(stack.get_visible_child_name());
       if (typeof updateTotals === 'function') updateTotals();
     });
 
-    const metricNames = [['tokens', 'Tokens'], ['cost', 'Coste'], ['sessions', 'Sesiones']];
+    const metricNames = [['tokens', _('Tokens')], ['cost', _('Coste')], ['sessions', _('Sesiones')]];
     const metricPills = mkPills(metricNames, metric => {
       heat.metric = metric;
       heat.recomputeMax();
@@ -351,10 +363,10 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       spacing: 4,
       halign: Gtk.Align.CENTER,
     });
-    heatLegend.append(new Gtk.Label({label: 'Menos', css_classes: ['caption', 'dim-label']}));
+    heatLegend.append(new Gtk.Label({label: _('Menos'), css_classes: ['caption', 'dim-label']}));
     for (const cls of ['ocu-heat-1', 'ocu-heat-2', 'ocu-heat-3', 'ocu-heat-4'])
       heatLegend.append(new Gtk.Box({css_classes: ['ocu-dot', cls]}));
-    heatLegend.append(new Gtk.Label({label: 'Más', css_classes: ['caption', 'dim-label']}));
+    heatLegend.append(new Gtk.Label({label: _('Más'), css_classes: ['caption', 'dim-label']}));
     heatBox.append(heatLegend);
 
     heatRow.set_child(heatBox);
@@ -372,15 +384,15 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
 
     /* --- Carpetas locales --- */
     const folderPeriods = new Adw.ExpanderRow({
-      title: 'Resúmenes',
-      subtitle: 'Hoy · 7 días · Este mes · Global',
+      title: _('Resúmenes'),
+      subtitle: _('Hoy · 7 días · Este mes · Global'),
       expanded: true,
     });
-    const folderModels = new Adw.ExpanderRow({title: 'Por modelo', subtitle: 'Top 10 por coste'});
-    const folderProjects = new Adw.ExpanderRow({title: 'Por proyecto', subtitle: 'Top 10 por coste'});
+    const folderModels = new Adw.ExpanderRow({title: _('Por modelo'), subtitle: _('Top 10 por coste')});
+    const folderProjects = new Adw.ExpanderRow({title: _('Por proyecto'), subtitle: _('Top 10 por coste')});
     const groupLocal = new Adw.PreferencesGroup({
-      title: 'Estadísticas locales',
-      description: 'Datos de opencode.db (solo lectura)',
+      title: _('Estadísticas locales'),
+      description: _('Datos de opencode.db (solo lectura)'),
     });
     groupLocal.add(folderPeriods);
     groupLocal.add(folderModels);
@@ -423,7 +435,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
         weekArea.queue_draw();
 
         const {current, longest} = computeStreaks(heat.activeSet());
-        streakLabel.set_label(`Racha actual: ${current} ${current === 1 ? 'día' : 'días'}  ·  Racha más larga: ${longest} días`);
+        streakLabel.set_label(`${_('Racha actual')}: ${current}  ·  ${_('Racha más larga')}: ${longest}`);
 
         updateTotals();
       } catch (e) {
@@ -436,7 +448,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
         for (const r of periods) {
           folderPeriods.add_row(makeStatRow({
             icon: 'document-open-recent-symbolic',
-            title: r.periodo,
+            title: periodName(r.periodo),
             subtitle: `$${r.coste}  ·  ${r.n} sesiones  ·  ${fmtTokens(r.tokens)} tokens`,
             barFraction: Number(r.coste) / maxCost,
           }));
@@ -448,10 +460,10 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       try {
         const models = await query(MODELS_SQL);
         if (models.length === 0)
-          folderModels.subtitle = 'Sin datos';
+          folderModels.subtitle = _('Sin datos');
         for (const m of models) {
           const row = new Adw.ActionRow({
-            title: m.modelo ?? '(sin modelo)',
+            title: m.modelo ?? _('(sin modelo)'),
             subtitle: `$${m.coste}  ·  ${m.n} sesiones  ·  ${fmtTokens(m.tokens)} tokens`,
           });
           row.add_prefix(new Gtk.Image({icon_name: 'ocu-brain-symbolic'}));
@@ -464,7 +476,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       try {
         const projects = await query(PROJECTS_SQL);
         if (projects.length === 0)
-          folderProjects.subtitle = 'Sin datos';
+          folderProjects.subtitle = _('Sin datos');
         for (const p of projects) {
           const name = p.proyecto === '/' ? '(raíz)' : (p.proyecto.split('/').pop() || p.ruta);
           const row = new Adw.ActionRow({

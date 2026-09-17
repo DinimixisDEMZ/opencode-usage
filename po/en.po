@@ -1,0 +1,221 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: OpenCode Usage\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Uso de 5 horas"
+msgstr "5-hour usage"
+
+msgid "Uso Semanal"
+msgstr "Weekly usage"
+
+msgid "Uso Mensual"
+msgstr "Monthly usage"
+
+msgid "reiniciando..."
+msgstr "resetting..."
+
+msgid "se reinicia en"
+msgstr "resets in"
+
+msgid "d"
+msgstr "d"
+
+msgid "h"
+msgstr "h"
+
+msgid "m"
+msgstr "m"
+
+msgid "sin API key de OpenCode Go en auth.json"
+msgstr "no OpenCode Go API key in auth.json"
+
+msgid "respuesta inesperada"
+msgstr "unexpected response"
+
+msgid "Uso de OpenCode"
+msgstr "OpenCode Usage"
+
+msgid "Actualizar"
+msgstr "Refresh"
+
+msgid "Preferencias"
+msgstr "Preferences"
+
+msgid "OpenCode Go desactivado en Preferencias."
+msgstr "OpenCode Go disabled in Preferences."
+
+msgid "No disponible"
+msgstr "Not available"
+
+msgid "sin datos"
+msgstr "no data"
+
+msgid "Hoy"
+msgstr "Today"
+
+msgid "tok"
+msgstr "tok"
+
+msgid "Mes"
+msgstr "Month"
+
+msgid "7 días"
+msgstr "7 days"
+
+msgid "Este mes"
+msgstr "This month"
+
+msgid "Global"
+msgstr "All time"
+
+msgid "General"
+msgstr "General"
+
+msgid "Planes mostrados"
+msgstr "Plans shown"
+
+msgid "Mostrar uso de OpenCode Go"
+msgstr "Show OpenCode Go usage"
+
+msgid "Sección en el menú del reloj"
+msgstr "Section in the clock menu"
+
+msgid "Cuota"
+msgstr "Quota"
+
+msgid "Los límites de 5h y semanal son el 20% y el 50% del mensual (documentación de OpenCode Go)."
+msgstr "The 5h and weekly limits are 20% and 50% of the monthly one (OpenCode Go documentation)."
+
+msgid "Modelo de referencia"
+msgstr "Reference model"
+
+msgid "Determina la cuota mensual con la que se calcula el restante"
+msgstr "Sets the monthly quota used to compute what is left"
+
+msgid "Pulsa \"Actualizar\" para cargar los modelos y sus cuotas desde la documentación oficial."
+msgstr "Press \"Refresh\" to load models and quotas from the official documentation."
+
+msgid "modelos cargados"
+msgstr "models loaded"
+
+msgid "Automático (modelo más usado)"
+msgstr "Automatic (most used)"
+
+msgid "Modelos y cuotas"
+msgstr "Models and quotas"
+
+msgid "Desde la documentación oficial de OpenCode Go"
+msgstr "From the official OpenCode Go documentation"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Cuota mensual de respaldo (US$)"
+msgstr "Fallback monthly quota (US$)"
+
+msgid "Se usa si no hay modelos cargados"
+msgstr "Used when no models are loaded"
+
+msgid "Avanzado"
+msgstr "Advanced"
+
+msgid "Red"
+msgstr "Network"
+
+msgid "Cloudflare bloquea User-Agents genéricos; hay que imitar el del CLI de opencode."
+msgstr "Cloudflare blocks generic User-Agents; mimic the opencode CLI one."
+
+msgid "Detectar versión de OpenCode"
+msgstr "Detect OpenCode version"
+
+msgid "Usa opencode/x.y.z (de la última sesión) como User-Agent"
+msgstr "Uses opencode/x.y.z (from the last session) as User-Agent"
+
+msgid "User-Agent (respaldo)"
+msgstr "User-Agent (fallback)"
+
+msgid "Estadísticas"
+msgstr "Statistics"
+
+msgid "Uso actual de OpenCode Go"
+msgstr "Current OpenCode Go usage"
+
+msgid "Cuota en vivo desde la API"
+msgstr "Live quota from the API"
+
+msgid "5 horas"
+msgstr "5 hours"
+
+msgid "Semanal"
+msgstr "Weekly"
+
+msgid "Mensual"
+msgstr "Monthly"
+
+msgid "Cuota en vivo"
+msgstr "Live quota"
+
+msgid "queda"
+msgstr "left"
+
+msgid "Actividad"
+msgstr "Activity"
+
+msgid "Año"
+msgstr "Year"
+
+msgid "Semana"
+msgstr "Week"
+
+msgid "Tokens"
+msgstr "Tokens"
+
+msgid "Coste"
+msgstr "Cost"
+
+msgid "Sesiones"
+msgstr "Sessions"
+
+msgid "Menos"
+msgstr "Less"
+
+msgid "Más"
+msgstr "More"
+
+msgid "Resúmenes"
+msgstr "Summaries"
+
+msgid "Hoy · 7 días · Este mes · Global"
+msgstr "Today · 7 days · This month · All time"
+
+msgid "Por modelo"
+msgstr "By model"
+
+msgid "Top 10 por coste"
+msgstr "Top 10 by cost"
+
+msgid "Por proyecto"
+msgstr "By project"
+
+msgid "Estadísticas locales"
+msgstr "Local statistics"
+
+msgid "Datos de opencode.db (solo lectura)"
+msgstr "Data from opencode.db (read-only)"
+
+msgid "Racha actual"
+msgstr "Current streak"
+
+msgid "Racha más larga"
+msgstr "Longest streak"
+
+msgid "Sin datos"
+msgstr "No data"
+
+msgid "(sin modelo)"
+msgstr "(no model)"
+

@@ -28,7 +28,15 @@ install: build-schemas translations
 	@echo "Activa con: gnome-extensions enable $(UUID)"
 	@echo "En Wayland cierra sesión y vuelve a entrar para que la Shell cargue la extensión."
 
+pack: build-schemas translations
+	rm -f $(UUID).zip
+	zip -r $(UUID).zip \
+		metadata.json extension.js prefs.js data.js widgets.js \
+		stylesheet.css schemas icons locale README.md
+	@echo "Empaquetado: $(UUID).zip"
+	@echo "Instalar:    gnome-extensions install --force $(UUID).zip"
+
 uninstall:
 	rm -rf $(EXT_DIR)
 
-.PHONY: build-schemas pot translations test install uninstall
+.PHONY: build-schemas pot translations test install uninstall pack

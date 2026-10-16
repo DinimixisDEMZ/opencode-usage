@@ -268,8 +268,12 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     header.add_child(this._makeIconButton(
       'view-refresh-symbolic', _('Actualizar'), () => this.refresh()));
     header.add_child(this._makeIconButton(
-      'preferences-system-symbolic', _('Preferencias'),
-      () => this._ext.openPreferences()?.catch?.(() => {})));
+      'preferences-system-symbolic', _('Preferencias'), () => {
+        // Cerrar el menú del reloj antes de abrir la ventana de Preferencias,
+        // si no esta se abre por detrás y pasa desapercibida.
+        Main.panel.statusArea.dateMenu?.menu?.close();
+        this._ext.openPreferences()?.catch?.(() => {});
+      }));
     return header;
   }
 

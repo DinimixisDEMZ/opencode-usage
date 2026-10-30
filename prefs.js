@@ -4,7 +4,7 @@ import Gdk from 'gi://Gdk?version=4.0';
 import GLib from 'gi://GLib';
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {query, fetchUsage, PERIODS_SQL, MODELS_SQL, PROJECTS_SQL, HEATMAP_SQL,
+import {fetchUsage, periodStats, topModels, statsAll, activityMap,
   loadModelLimits, saveModelLimits, fetchModelLimits, matchModel, mostUsedGoModel} from './data.js';
 import {
   CSS, colorForPct, fmtTokens, fmtReset, heatStorage, computeStreaks,
@@ -157,7 +157,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
 
     const rowDetect = new Adw.ActionRow({
       title: _('Detectar versión de OpenCode'),
-      subtitle: _('Usa opencode/x.y.z (de la última sesión) como User-Agent'),
+      subtitle: _('Usa el User-Agent del CLI v2 (opencode/canal/versión/cli) de la última sesión'),
     });
     const swDetect = new Gtk.Switch({
       active: settings.get_boolean('detect-version'),
@@ -339,17 +339,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       if (typeof updateTotals === 'function') updateTotals();
     });
 
-    const metricNames = [['tokens', _('Tokens')], ['cost', _('Coste')], ['sessions', _('Sesiones')]];
-    const metricPills = mkPills(metricNames, metric => {
-      heat.metric = metric;
-      heat.recomputeMax();
-      yearArea.queue_draw();
-      monthArea.queue_draw();
-      weekArea.queue_draw();
-    });
-
     heatBox.append(viewPills.box);
-    heatBox.append(metricPills.box);
     heatBox.append(stack);
 
     const streakLabel = new Gtk.Label({
@@ -379,7 +369,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       const view = stack.get_visible_child_name() ?? 'year';
       const t = heat.totalsFor(view);
       groupHeat.set_description(
-        `${t.days} días activos  ·  $${t.cost.toFixed(2)}  ·  ${fmtTokens(t.tokens)} tokens  ·  ${t.sessions} sesiones`);
+        `${t.days} ${_('días activos')}  ·  ${fmtTokens(t.steps)} ${_('pasos')}`);
     }
 
     /* --- Carpetas locales --- */
@@ -389,14 +379,12 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       expanded: true,
     });
     const folderModels = new Adw.ExpanderRow({title: _('Por modelo'), subtitle: _('Top 10 por coste')});
-    const folderProjects = new Adw.ExpanderRow({title: _('Por proyecto'), subtitle: _('Top 10 por coste')});
     const groupLocal = new Adw.PreferencesGroup({
       title: _('Estadísticas locales'),
-      description: _('Datos de opencode.db (solo lectura)'),
+      description: _('Datos de opencode v2 (opencode stats --json)'),
     });
     groupLocal.add(folderPeriods);
     groupLocal.add(folderModels);
-    groupLocal.add(folderProjects);
     page.add(groupLocal);
 
     /* --- Carga asíncrona --- */
@@ -409,26 +397,18 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
           const pct = m.percent ?? 0;
           meters[key].set(`${pct}%`, pct / 100, colorForPct(pct));
           const reset = fmtReset(m.resetsAt);
-          resetLabels[key].set_label(reset ? `se reinicia en ${reset}` : '');
+          resetLabels[key].set_label(reset ? `${_('se reinicia en')} ${reset}` : '');
         }
         lastUsage = usage;
         await resolveQuota();
         updateRemaining();
       } catch (e) {
-        groupQuota.set_description(`No disponible: ${e.message}`);
+        groupQuota.set_description(`${_('No disponible')}: ${e.message}`);
       }
 
       try {
-        const rows = await query(HEATMAP_SQL);
-        const data = new Map();
-        for (const r of rows) {
-          data.set(r.dia, {
-            tokens: Number(r.tokens),
-            cost: Number(r.coste),
-            sessions: Number(r.sesiones),
-          });
-        }
-        heat.data = data;
+        const stats = await statsAll();
+        heat.data = activityMap(stats?.activity);
         heat.recomputeMax();
         yearArea.queue_draw();
         monthArea.queue_draw();
@@ -439,18 +419,18 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
 
         updateTotals();
       } catch (e) {
-        groupHeat.set_description(`No disponible: ${e.message}`);
+        groupHeat.set_description(`${_('No disponible')}: ${e.message}`);
       }
 
       try {
-        const periods = await query(PERIODS_SQL);
-        const maxCost = Math.max(0.01, ...periods.map(r => Number(r.coste)));
+        const periods = await periodStats();
+        const maxCost = Math.max(0.01, ...periods.map(r => r.cost));
         for (const r of periods) {
           folderPeriods.add_row(makeStatRow({
             icon: 'document-open-recent-symbolic',
             title: periodName(r.periodo),
-            subtitle: `$${r.coste}  ·  ${r.n} sesiones  ·  ${fmtTokens(r.tokens)} tokens`,
-            barFraction: Number(r.coste) / maxCost,
+            subtitle: `$${r.cost.toFixed(2)}  ·  ${r.steps} ${_('pasos')}  ·  ${fmtTokens(r.tokens)} tokens`,
+            barFraction: r.cost / maxCost,
           }));
         }
       } catch (e) {
@@ -458,36 +438,19 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       }
 
       try {
-        const models = await query(MODELS_SQL);
+        const models = await topModels();
         if (models.length === 0)
           folderModels.subtitle = _('Sin datos');
         for (const m of models) {
           const row = new Adw.ActionRow({
-            title: m.modelo ?? _('(sin modelo)'),
-            subtitle: `$${m.coste}  ·  ${m.n} sesiones  ·  ${fmtTokens(m.tokens)} tokens`,
+            title: m.id ?? _('(sin modelo)'),
+            subtitle: `$${m.cost.toFixed(2)}  ·  ${m.steps} ${_('pasos')}  ·  ${fmtTokens(m.tokens)} tokens`,
           });
           row.add_prefix(new Gtk.Image({icon_name: 'ocu-brain-symbolic'}));
           folderModels.add_row(row);
         }
       } catch (e) {
         folderModels.subtitle = `Error: ${e.message}`;
-      }
-
-      try {
-        const projects = await query(PROJECTS_SQL);
-        if (projects.length === 0)
-          folderProjects.subtitle = _('Sin datos');
-        for (const p of projects) {
-          const name = p.proyecto === '/' ? '(raíz)' : (p.proyecto.split('/').pop() || p.ruta);
-          const row = new Adw.ActionRow({
-            title: name,
-            subtitle: `$${p.coste}  ·  ${p.n} sesiones  ·  ${p.ruta}`,
-          });
-          row.add_prefix(new Gtk.Image({icon_name: 'folder-symbolic'}));
-          folderProjects.add_row(row);
-        }
-      } catch (e) {
-        folderProjects.subtitle = `Error: ${e.message}`;
       }
     })();
 

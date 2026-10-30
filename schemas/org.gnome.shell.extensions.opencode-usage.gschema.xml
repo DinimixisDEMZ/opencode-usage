@@ -5,7 +5,7 @@
       <summary>Mostrar el uso de OpenCode Go</summary>
     </key>
     <key type="s" name="user-agent">
-      <default>'opencode/1.18.31'</default>
+      <default>'opencode/latest/2.0.32/cli'</default>
       <summary>User-Agent de respaldo</summary>
       <description>Se usa si falla la detección automática. Cloudflare bloquea User-Agents genéricos; debe imitar el del CLI de opencode</description>
     </key>

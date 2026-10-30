@@ -130,31 +130,27 @@ function fmtMetric(v, metric) {
 }
 function heatStorage() {
   return {
-    data: new Map(), // 'YYYY-MM-DD' -> {tokens, cost, sessions}
-    metric: 'tokens',
+    data: new Map(), // 'YYYY-MM-DD' -> {steps}
+    metric: 'steps',
     max: 1,
     value(date) {
-      const o = this.data.get(isoDay(date));
-      if (!o) return 0;
-      return this.metric === 'cost' ? o.cost
-        : this.metric === 'sessions' ? o.sessions : o.tokens;
+      return this.data.get(isoDay(date))?.steps ?? 0;
     },
     recomputeMax() {
       let m = 1;
       for (const o of this.data.values())
-        m = Math.max(m, this.metric === 'cost' ? o.cost
-          : this.metric === 'sessions' ? o.sessions : o.tokens);
+        m = Math.max(m, o.steps);
       this.max = m;
     },
     activeSet() {
       const set = new Set();
       for (const [k, o] of this.data)
-        if (o.tokens > 0 || o.cost > 0 || o.sessions > 0)
+        if (o.steps > 0)
           set.add(k);
       return set;
     },
     totalsFor(view) {
-      let tokens = 0, cost = 0, sessions = 0, n = 0;
+      let steps = 0, n = 0;
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       let start;
@@ -170,13 +166,11 @@ function heatStorage() {
       for (const [k, o] of this.data) {
         const d = new Date(`${k}T00:00:00`);
         if (d >= start && d <= today) {
-          tokens += o.tokens;
-          cost += o.cost;
-          sessions += o.sessions;
+          steps += o.steps;
           n++;
         }
       }
-      return {tokens, cost, sessions, days: n};
+      return {steps, days: n};
     },
   };
 }

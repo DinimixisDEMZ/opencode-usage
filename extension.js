@@ -1,26 +1,23 @@
 import St from 'gi://St';
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Soup from 'gi://Soup?version=3.0';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
-import {loadModelLimits, matchModel} from './data.js';
+import {loadModelLimits, matchModel, cliVersion, mostUsedGoModel, formatUserAgent, fetchUsage} from './data.js';
 
-const AUTH_PATH = '/.local/share/opencode/auth.json';
-const USAGE_URL = 'https://opencode.ai/zen/go/v1/usage';
-const AUTH_KEY = 'opencode-go';
 const METRICS_KEYS = ['rolling', 'weekly', 'monthly'];
 
 function metricLabel(key) {
   switch (key) {
     case 'rolling':
-      return _('Uso de 5 horas');
+      return _('5 horas');
     case 'weekly':
-      return _('Uso Semanal');
+      return _('Semanal');
     default:
-      return _('Uso Mensual');
+      return _('Mensual');
   }
 }
 const BAR_HEIGHT = 8;
@@ -76,16 +73,6 @@ function onShellAccentChanged(fn) {
 }
 
 Gio._promisify(Soup.Session.prototype, 'send_and_read_async', 'send_and_read_finish');
-Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async', 'communicate_utf8_finish');
-
-const LOCAL_STATS_SQL = `
-SELECT
-  (SELECT version FROM session ORDER BY time_updated DESC LIMIT 1) AS version,
-  (SELECT json_extract(model, '$.id') FROM session
-     WHERE json_extract(model, '$.providerID') = 'opencode-go'
-       AND strftime('%Y-%m', time_updated/1000, 'unixepoch', 'localtime')
-           = strftime('%Y-%m', 'now', 'localtime')
-     GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1) AS goModel;`;
 
 function roundedRect(cr, x, y, w, h, r) {
   const rad = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -97,6 +84,7 @@ function roundedRect(cr, x, y, w, h, r) {
   cr.closePath();
 }
 
+/* Tiempo hasta el reinicio en formato corto: "en 3h 12m". */
 function fmtRemaining(resetsAt) {
   const t = Date.parse(resetsAt);
   if (Number.isNaN(t)) return '';
@@ -105,9 +93,10 @@ function fmtRemaining(resetsAt) {
   const d = Math.floor(s / 86400);
   const h = Math.floor((s % 86400) / 3600);
   const m = Math.floor((s % 3600) / 60);
-  if (d > 0) return _('se reinicia en') + ` ${d}${_('d')} ${h}${_('h')}`;
-  if (h > 0) return _('se reinicia en') + ` ${h}${_('h')} ${m}${_('m')}`;
-  return _('se reinicia en') + ` ${m}${_('m')}`;
+  const in_ = _('en');
+  if (d > 0) return `${in_} ${d}${_('d')} ${h}${_('h')}`;
+  if (h > 0) return `${in_} ${h}${_('h')} ${m}${_('m')}`;
+  return `${in_} ${m}${_('m')}`;
 }
 
 const OpenCodeUsageSection = GObject.registerClass(
@@ -125,7 +114,7 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     this._session.set_user_agent(this._settings.get_string('user-agent'));
 
     this._contentBox = new St.BoxLayout({
-      vertical: true,
+      orientation: Clutter.Orientation.VERTICAL,
       style_class: 'ocu-content',
       x_expand: true,
     });
@@ -137,65 +126,30 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     this._settings.connect('changed::detect-version', () => this._refresh());
   }
 
-  _readAuth() {
-    try {
-      const file = Gio.File.new_for_path(GLib.get_home_dir() + AUTH_PATH);
-      const [, contents] = file.load_contents(null);
-      return JSON.parse(new TextDecoder().decode(contents));
-    } catch (e) {
-      return null;
-    }
-  }
-
-  async _fetchUsage() {
-    const auth = this._readAuth();
-    const key = auth?.[AUTH_KEY]?.key;
-    if (!key) throw new Error(_('sin API key de OpenCode Go en auth.json'));
-    const msg = Soup.Message.new('GET', USAGE_URL);
-    msg.request_headers.append('Authorization', `Bearer ${key}`);
-    msg.request_headers.append('x-opencode-client', 'cli');
-    msg.request_headers.append('Accept', 'application/json');
-    const bytes = await this._session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null);
-    const body = JSON.parse(new TextDecoder().decode(bytes.get_data()));
-    if (!body.usage) throw new Error(_('respuesta inesperada'));
-    return body.usage;
-  }
-
-  async _readLocalStats() {
-    try {
-      const dbPath = GLib.get_user_data_dir() + '/opencode/opencode.db';
-      if (!GLib.file_test(dbPath, GLib.FileTest.EXISTS))
-        return null;
-      const proc = Gio.Subprocess.new(
-        ['sqlite3', '-readonly', '-json', dbPath, LOCAL_STATS_SQL],
-        Gio.SubprocessFlags.STDOUT_PIPE);
-      const [stdout] = await proc.communicate_utf8_async(null, null);
-      const rows = JSON.parse(stdout)[0];
-      if (!rows) return null;
-      return {
-        version: rows.version ?? null,
-        goModel: rows.goModel ?? null,
-      };
-    } catch (e) {
-      return null;
-    }
+  /* Versión del CLI y modelo Go más usado: los aporta opencode v2. */
+  async _loadContext() {
+    const [version, goModel] = await Promise.all([
+      cliVersion().catch(() => null),
+      mostUsedGoModel().catch(() => null),
+    ]);
+    return {version, goModel};
   }
 
   _userAgent(version) {
     if (this._settings.get_boolean('detect-version') && version)
-      return `opencode/${version}`;
+      return formatUserAgent(version);
     return this._settings.get_string('user-agent');
   }
 
   async refresh() {
     const token = ++this._refreshToken;
-    const stats = await this._readLocalStats();
+    const stats = await this._loadContext();
     this._session.set_user_agent(this._userAgent(stats?.version));
     let usage = null;
     let usageError = null;
     if (this._settings.get_boolean('show-go')) {
       try {
-        usage = await this._fetchUsage();
+        usage = await fetchUsage(this._settings, {session: this._session});
       } catch (e) {
         usageError = String(e.message ?? e);
       }
@@ -291,38 +245,51 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     }
 
     if (!this._usage) {
-      this._contentBox.add_child(new St.Label({
-        text: '  ' + _('No disponible') + ': ' + (this._usageError ?? _('sin datos')),
+      const detail = (this._usageError ?? _('sin datos')).split('\n')[0];
+      const short = detail.length > 110 ? detail.slice(0, 110) + '…' : detail;
+      const errLabel = new St.Label({
+        text: '  ' + _('No disponible') + ': ' + short,
         style_class: 'ocu-sub',
-      }));
+        x_expand: true,
+      });
+      errLabel.clutter_text.ellipsize = 3; // Pango.EllipsizeMode.END
+      this._contentBox.add_child(errLabel);
       return;
     }
 
+    const columns = new St.BoxLayout({style_class: 'ocu-cols', x_expand: true});
     for (const key of METRICS_KEYS) {
-      const label = metricLabel(key);
       const m = this._usage[key];
       if (!m) continue;
       const pct = Math.min(100, m.percent ?? 0);
 
-      const row = new St.BoxLayout({vertical: true});
-      const rowTop = new St.BoxLayout();
-      const nameLabel = new St.Label({text: _(label), style_class: 'ocu-row-label', x_expand: true});
-      const pctLabel = new St.Label({text: `${pct}%`});
-      rowTop.add_child(nameLabel);
-      rowTop.add_child(pctLabel);
-
-      const bar = this._makeBar(pct, this._fillKey(m.status, pct));
-
-      const sub = new St.Label({
-        text: `  ${fmtRemaining(m.resetsAt)}`,
-        style_class: 'ocu-sub',
+      const col = new St.BoxLayout({
+        orientation: Clutter.Orientation.VERTICAL,
+        style_class: 'ocu-col',
+        x_expand: true,
       });
 
-      row.add_child(rowTop);
-      row.add_child(bar);
-      row.add_child(sub);
-      this._contentBox.add_child(row);
+      const colTop = new St.BoxLayout({x_expand: true});
+      colTop.add_child(new St.Label({
+        text: metricLabel(key),
+        style_class: 'ocu-col-label',
+        x_expand: true,
+      }));
+      colTop.add_child(new St.Label({
+        text: `${pct}%`,
+        style_class: 'ocu-col-pct',
+      }));
+
+      col.add_child(colTop);
+      col.add_child(this._makeBar(pct, this._fillKey(m.status, pct)));
+      col.add_child(new St.Label({
+        text: fmtRemaining(m.resetsAt),
+        style_class: 'ocu-sub',
+      }));
+      columns.add_child(col);
     }
+    if (columns.get_n_children() > 0)
+      this._contentBox.add_child(columns);
 
     const footer = this._makeFooter();
     if (footer)

@@ -3,13 +3,15 @@
 Extensión de GNOME Shell que muestra la cuota restante de tu suscripción
 OpenCode (plan **Go**) tal y como se ve en el dashboard de
 [opencode.ai/workspace](https://opencode.ai/workspace) — Uso de 5 horas,
-Uso Semanal y Uso Mensual, con el tiempo hasta el reinicio de cada cuota.
+Semanal y Mensual, con el tiempo hasta el reinicio de cada cuota.
 
 Se muestra integrada en el **menú de fecha/notificaciones** (el del reloj),
 como una sección más: encabezado "Uso de OpenCode" con botones compactos de
-refrescar y preferencias arriba a la derecha, y barras de progreso por
-métrica (dibujadas con Cairo) con color según el umbral de uso y el tiempo
-restante hasta el reinicio.
+refrescar y preferencias arriba a la derecha, y las tres cuotas en una sola
+fila (**5 horas** a la izquierda, **Semanal** al centro, **Mensual** a la
+derecha), cada una con su barra de progreso (dibujada con Cairo), el
+porcentaje usado, el color según umbral y el tiempo restante hasta el
+reinicio.
 
 Al pie, la **cuota mensual en dólares** del modelo de referencia (usado y
 restante), coherente con las barras:
@@ -22,14 +24,25 @@ No añade ningún icono a la barra superior.
 
 ## Cómo funciona
 
-- Lee la API key de tu plan desde `~/.local/share/opencode/auth.json`
-  (`opencode-go`). **No copia ni guarda** el token en dconf.
-- Consulta `GET https://opencode.ai/zen/go/v1/usage` con los headers
-  obligatorios (`User-Agent: opencode/x.y.z`, `x-opencode-client: cli`);
-  Cloudflare rechaza User-Agents genéricos con el error 1010.
-- El `User-Agent` se **detecta automáticamente** desde la versión de la última
-  sesión en `opencode.db` (ajustable/desactivable en *Avanzado*, con un valor
-  de respaldo).
+Todos los datos salen de las **interfaces oficiales de opencode v2**; la
+extensión no lee archivos internos ni duplica su lógica de autenticación:
+
+| Dato | Interfaz |
+|---|---|
+| Credenciales | `opencode auth export` (token OAuth de Console y/o API key) |
+| Versión | `opencode --version` |
+| Estadísticas locales | `opencode stats --json` |
+| Rangos exactos (mes) | `opencode api experimental.session.stats --param from/to` |
+
+- La **cuota** se consulta con `GET https://opencode.ai/zen/go/v1/usage`
+  usando el token OAuth de Console que ya usa el CLI (con la API key de Go
+  como respaldo). **No copia ni guarda** el token en dconf.
+- Headers obligatorios: `User-Agent` del CLI (`opencode/latest/<versión>/cli`,
+  detectado con `opencode --version`; ajustable/desactivable en *Avanzado*) y
+  `x-opencode-client: cli`. Cloudflare rechaza User-Agents genéricos con el
+  error 1010.
+- Si el servidor responde con error, se muestra su mensaje real (p. ej.
+  `api_key_expired: …`) en lugar de un texto genérico.
 - Refresca al abrir el menú de fecha (y con el icono de refrescar de la
   cabecera); no hay consultas periódicas.
 
@@ -62,19 +75,25 @@ gnome-extensions enable opencode-usage@dinimixis
 
 ## Requisitos
 
-- GNOME Shell 45 a 50
-- Suscripción activa a OpenCode Go y CLI autenticada (`opencode` con cuenta)
-- `sqlite3` en el PATH (para las estadísticas locales)
+- GNOME Shell 45 a 51
+- **opencode v2** instalado y autenticado (`opencode auth login`), con acceso
+  a OpenCode Go
 
 ## Estadísticas
 
-La ventana de Preferencias incluye una página **Estadísticas** que lee
-`~/.local/share/opencode/opencode.db` en modo solo lectura (vía `sqlite3`):
+La ventana de Preferencias incluye una página **Estadísticas** que consulta
+`opencode stats --json` (y `opencode api` para el rango del mes):
 
-- **Resúmenes** por periodo: Hoy, 7 días, Este mes y Global (coste, sesiones,
+- **Resúmenes** por periodo: Hoy, 7 días, Este mes y Global (coste, pasos y
   tokens).
-- **Por modelo**: coste, sesiones y tokens de los 10 modelos más costosos.
-- **Por proyecto**: coste y sesiones de los 10 proyectos más costosos.
+- **Por modelo**: coste, pasos y tokens de los 10 modelos más costosos (con su
+  `providerID`).
+- **Actividad**: heatmap de **pasos por día** (año, mes y semana) con rachas.
+
+Notas: `opencode stats` tarda unos segundos (arranca o contacta el servidor en
+segundo plano) y los resultados se memorizan un minuto. El CLI no expone
+desglose por proyecto ni tokens/coste por día, así que esas vistas ya no
+existen.
 
 ## Cuota y restante
 
@@ -85,10 +104,10 @@ calcula a partir del **límite mensual del modelo de referencia**.
 Los límites son **por modelo** y la documentación oficial los publica. La
 extensión los descarga (botón **Actualizar** en *General → Cuota*) desde el
 `.mdx` de la
-[documentación de OpenCode Go](https://opencode.ai/docs/es/go) y los cachea
+[documentación de OpenCode Go](https://opencode.ai/v2/docs/console/go/) y los cachea
 en `~/.cache/opencode-usage/go-models.json`. El *modelo de referencia* puede
 elegirse a mano o dejarse en **Automático** (el modelo Go más usado este mes
-según la BD local).
+según `opencode stats`, con caché de una hora).
 
 Fracciones de la cuota mensual (según la documentación):
 
@@ -123,7 +142,7 @@ opencode-usage/
 ├── metadata.json
 ├── extension.js      # sección en el menú del reloj (GNOME Shell)
 ├── prefs.js          # ventana de Preferencias (UI)
-├── data.js           # acceso a datos (API, SQLite, docs, caché)
+├── data.js           # acceso a datos (CLI v2, API de cuota, docs, caché)
 ├── widgets.js        # helpers y widgets Cairo (medidor, heatmap, barras)
 ├── stylesheet.css
 ├── Makefile
@@ -160,7 +179,6 @@ Iconos de las pestañas y listas de Preferencias:
 | Pestaña Avanzado | `ocu-sliders-symbolic` | IDK (`sliders`) |
 | Por modelo | `ocu-brain-symbolic` | IDK (`brain-augmented`) |
 | Resúmenes | `document-open-recent-symbolic` | Tema (Adwaita) |
-| Por proyecto | `folder-symbolic` | Tema (Adwaita) |
 
 Los iconos del
 [GNOME Icon Development Kit](https://gitlab.gnome.org/Teams/Design/icon-development-kit)

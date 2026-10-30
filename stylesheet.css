@@ -4,7 +4,7 @@
 }
 
 .ocu-content {
-  min-width: 260px;
+  min-width: 300px;
 }
 
 .ocu-header-row {
@@ -30,9 +30,23 @@
   icon-size: 16px;
 }
 
-.ocu-row-label {
+/* Las tres cuotas comparten fila: 5h a la izquierda, semanal al medio, mensual a la derecha. */
+.ocu-cols {
+  spacing: 14px;
+}
+
+.ocu-col {
+  min-width: 0;
+}
+
+.ocu-col-label {
   font-weight: 600;
-  margin-right: 10px;
+  font-size: 0.95em;
+}
+
+.ocu-col-pct {
+  font-weight: 600;
+  font-size: 0.95em;
 }
 
 .ocu-bar {

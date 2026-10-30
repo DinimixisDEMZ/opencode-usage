@@ -60,17 +60,15 @@ eq(fmtReset('no-es-fecha'), '', 'fmtReset inválido');
 {
   const h = heatStorage();
   h.data = new Map([
-    ['2026-09-14', {tokens: 100, cost: 1.5, sessions: 2}],
-    ['2026-09-15', {tokens: 0, cost: 0, sessions: 0}],
+    ['2026-09-14', {steps: 960}],
+    ['2026-09-15', {steps: 0}],
   ]);
-  h.metric = 'tokens';
   h.recomputeMax();
-  eq(h.max, 100, 'heatStorage max (tokens)');
-  h.metric = 'cost';
-  h.recomputeMax();
-  eq(h.max, 1.5, 'heatStorage max (cost)');
-  eq(h.value(new Date(2026, 8, 14)), 1.5, 'heatStorage value (cost)');
+  eq(h.max, 960, 'heatStorage max (pasos)');
+  eq(h.value(new Date(2026, 8, 14)), 960, 'heatStorage value (pasos)');
+  eq(h.value(new Date(2026, 8, 15)), 0, 'heatStorage value día inactivo');
   eq(h.activeSet().size, 1, 'heatStorage activeSet');
+  eq(h.totalsFor('week').steps >= 0, true, 'heatStorage totalsFor week');
 }
 
 /* --- computeStreaks --- */

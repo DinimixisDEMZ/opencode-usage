@@ -18,12 +18,12 @@ $(MO): po/en.po
 	msgfmt -o $@ $<
 
 test:
-	gjs -m tests/test-widgets.js
 	gjs -m tests/test-data.js
 
 install: build-schemas translations
+	rm -rf $(EXT_DIR)
 	mkdir -p $(EXT_DIR)
-	cp -r metadata.json extension.js prefs.js data.js widgets.js stylesheet.css schemas icons locale $(EXT_DIR)/
+	cp -r metadata.json extension.js prefs.js data.js stylesheet.css schemas icons locale $(EXT_DIR)/
 	@echo "Instalado en $(EXT_DIR)"
 	@echo "Activa con: gnome-extensions enable $(UUID)"
 	@echo "En Wayland cierra sesión y vuelve a entrar para que la Shell cargue la extensión."
@@ -31,7 +31,7 @@ install: build-schemas translations
 pack: build-schemas translations
 	rm -f $(UUID).zip
 	zip -r $(UUID).zip \
-		metadata.json extension.js prefs.js data.js widgets.js \
+		metadata.json extension.js prefs.js data.js \
 		stylesheet.css schemas icons locale README.md
 	@echo "Empaquetado: $(UUID).zip"
 	@echo "Instalar:    gnome-extensions install --force $(UUID).zip"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenCode Usage\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-17 17:30-0400\n"
+"POT-Creation-Date: 2026-10-30 16:49-0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,265 +17,161 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension.js:15 prefs.js:196
+#: extension.js:16
 msgid "5 horas"
 msgstr ""
 
-#: extension.js:17 prefs.js:197
+#: extension.js:18
 msgid "Semanal"
 msgstr ""
 
-#: extension.js:19 prefs.js:198
+#: extension.js:20
 msgid "Mensual"
 msgstr ""
 
-#: extension.js:91
+#: extension.js:92
 msgid "reiniciando..."
 msgstr ""
 
-#: extension.js:95
+#: extension.js:96
 msgid "en"
 msgstr ""
 
-#: extension.js:96
+#: extension.js:97
 msgid "d"
 msgstr ""
 
-#: extension.js:96 extension.js:97
+#: extension.js:97 extension.js:98
 msgid "h"
 msgstr ""
 
-#: extension.js:97 extension.js:98
+#: extension.js:98 extension.js:99
 msgid "m"
 msgstr ""
 
-#: extension.js:217
+#: extension.js:218
 msgid "Uso de OpenCode"
 msgstr ""
 
-#: extension.js:222 prefs.js:110
+#: extension.js:223 prefs.js:84
 msgid "Actualizar"
 msgstr ""
 
-#: extension.js:224
+#: extension.js:225
 msgid "Preferencias"
 msgstr ""
 
-#: extension.js:240
+#: extension.js:241
 msgid "OpenCode Go desactivado en Preferencias."
 msgstr ""
 
-#: extension.js:247
+#: extension.js:248
 msgid "sin datos"
 msgstr ""
 
-#: extension.js:250 prefs.js:406 prefs.js:422
+#: extension.js:251
 msgid "No disponible"
 msgstr ""
 
-#: extension.js:325 prefs.js:335
+#: extension.js:326
 msgid "Mes"
 msgstr ""
 
-#: extension.js:331 prefs.js:272 prefs.js:274
+#: extension.js:332
 msgid "queda"
 msgstr ""
 
-#: prefs.js:16
-msgid "Hoy"
-msgstr ""
-
-#: prefs.js:17
-msgid "7 días"
-msgstr ""
-
-#: prefs.js:18
-msgid "Este mes"
-msgstr ""
-
-#: prefs.js:19
-msgid "Global"
-msgstr ""
-
-#: prefs.js:57
+#: prefs.js:31
 msgid "General"
 msgstr ""
 
-#: prefs.js:60
+#: prefs.js:34
 msgid "Planes mostrados"
 msgstr ""
 
-#: prefs.js:69
+#: prefs.js:43
 msgid "Mostrar uso de OpenCode Go"
 msgstr ""
 
-#: prefs.js:69
+#: prefs.js:43
 msgid "Sección en el menú del reloj"
 msgstr ""
 
-#: prefs.js:74
+#: prefs.js:48
 msgid "Cuota"
 msgstr ""
 
-#: prefs.js:75
+#: prefs.js:49
 msgid ""
 "Los límites de 5h y semanal son el 20% y el 50% del mensual (documentación "
 "de OpenCode Go)."
 msgstr ""
 
-#: prefs.js:79
+#: prefs.js:53
 msgid "Modelo de referencia"
 msgstr ""
 
-#: prefs.js:80
+#: prefs.js:54
 msgid "Determina la cuota mensual con la que se calcula el restante"
 msgstr ""
 
-#: prefs.js:83
+#: prefs.js:57
 msgid ""
 "Pulsa \"Actualizar\" para cargar los modelos y sus cuotas desde la "
 "documentación oficial."
 msgstr ""
 
-#: prefs.js:84
+#: prefs.js:58
 msgid "modelos cargados"
 msgstr ""
 
-#: prefs.js:90
+#: prefs.js:64
 msgid "Automático (modelo más usado)"
 msgstr ""
 
-#: prefs.js:107
+#: prefs.js:81
 msgid "Modelos y cuotas"
 msgstr ""
 
-#: prefs.js:108
+#: prefs.js:82
 msgid "Desde la documentación oficial de OpenCode Go"
 msgstr ""
 
-#: prefs.js:118
+#: prefs.js:92
 msgid "Error"
 msgstr ""
 
-#: prefs.js:127
+#: prefs.js:101
 msgid "Cuota mensual de respaldo (US$)"
 msgstr ""
 
-#: prefs.js:128
+#: prefs.js:102
 msgid "Se usa si no hay modelos cargados"
 msgstr ""
 
-#: prefs.js:150
+#: prefs.js:124
 msgid "Avanzado"
 msgstr ""
 
-#: prefs.js:154
+#: prefs.js:128
 msgid "Red"
 msgstr ""
 
-#: prefs.js:155
+#: prefs.js:129
 msgid ""
 "Cloudflare bloquea User-Agents genéricos; hay que imitar el del CLI de "
 "opencode."
 msgstr ""
 
-#: prefs.js:159
+#: prefs.js:133
 msgid "Detectar versión de OpenCode"
 msgstr ""
 
-#: prefs.js:160
+#: prefs.js:134
 msgid ""
 "Usa el User-Agent del CLI v2 (opencode/canal/versión/cli) de la última sesión"
 msgstr ""
 
-#: prefs.js:170
+#: prefs.js:144
 msgid "User-Agent (respaldo)"
-msgstr ""
-
-#: prefs.js:185
-msgid "Estadísticas"
-msgstr ""
-
-#: prefs.js:191
-msgid "Uso actual de OpenCode Go"
-msgstr ""
-
-#: prefs.js:192
-msgid "Cuota en vivo desde la API"
-msgstr ""
-
-#: prefs.js:261
-msgid "Cuota en vivo"
-msgstr ""
-
-#: prefs.js:291
-msgid "Actividad"
-msgstr ""
-
-#: prefs.js:335
-msgid "Año"
-msgstr ""
-
-#: prefs.js:335
-msgid "Semana"
-msgstr ""
-
-#: prefs.js:356
-msgid "Menos"
-msgstr ""
-
-#: prefs.js:359
-msgid "Más"
-msgstr ""
-
-#: prefs.js:372
-msgid "días activos"
-msgstr ""
-
-#: prefs.js:372 prefs.js:432 prefs.js:447
-msgid "pasos"
-msgstr ""
-
-#: prefs.js:377
-msgid "Resúmenes"
-msgstr ""
-
-#: prefs.js:378
-msgid "Hoy · 7 días · Este mes · Global"
-msgstr ""
-
-#: prefs.js:381
-msgid "Por modelo"
-msgstr ""
-
-#: prefs.js:381
-msgid "Top 10 por coste"
-msgstr ""
-
-#: prefs.js:383
-msgid "Estadísticas locales"
-msgstr ""
-
-#: prefs.js:384
-msgid "Datos de opencode v2 (opencode stats --json)"
-msgstr ""
-
-#: prefs.js:400
-msgid "se reinicia en"
-msgstr ""
-
-#: prefs.js:418
-msgid "Racha actual"
-msgstr ""
-
-#: prefs.js:418
-msgid "Racha más larga"
-msgstr ""
-
-#: prefs.js:443
-msgid "Sin datos"
-msgstr ""
-
-#: prefs.js:446
-msgid "(sin modelo)"
 msgstr ""

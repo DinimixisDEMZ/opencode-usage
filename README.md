@@ -16,7 +16,7 @@ reinicio.
 Al pie, la **cuota mensual en dólares** del modelo de referencia (usado y
 restante), coherente con las barras:
 
-```text
+```
 Mes $21.90 / $30.00          queda $8.10
 ```
 
@@ -24,15 +24,15 @@ No añade ningún icono a la barra superior.
 
 ## Cómo funciona
 
-La extensión usa las interfaces oficiales de opencode v2 y una consulta de
-solo lectura a `opencode.db` para el modelo de referencia:
+Todos los datos salen de las **interfaces oficiales de opencode v2**; la
+extensión no lee archivos internos ni duplica su lógica de autenticación:
 
 | Dato | Interfaz |
-| --- | --- |
+|---|---|
 | Credenciales | `opencode auth export` (token OAuth de Console y/o API key) |
 | Versión | `opencode --version` |
-| Modelo de referencia | `SELECT` de solo lectura en `opencode.db` |
-| Límites por modelo | documentación oficial de OpenCode Go (`.mdx`, cacheada) |
+| Estadísticas locales | `opencode stats --json` |
+| Rangos exactos (mes) | `opencode api experimental.session.stats --param from/to` |
 
 - La **cuota** se consulta con `GET https://opencode.ai/zen/go/v1/usage`
   usando el token OAuth de Console que ya usa el CLI (con la API key de Go
@@ -79,6 +79,22 @@ gnome-extensions enable opencode-usage@dinimixis
 - **opencode v2** instalado y autenticado (`opencode auth login`), con acceso
   a OpenCode Go
 
+## Estadísticas
+
+La ventana de Preferencias incluye una página **Estadísticas** que consulta
+`opencode stats --json` (y `opencode api` para el rango del mes):
+
+- **Resúmenes** por periodo: Hoy, 7 días, Este mes y Global (coste, pasos y
+  tokens).
+- **Por modelo**: coste, pasos y tokens de los 10 modelos más costosos (con su
+  `providerID`).
+- **Actividad**: heatmap de **pasos por día** (año, mes y semana) con rachas.
+
+Notas: `opencode stats` tarda unos segundos (arranca o contacta el servidor en
+segundo plano) y los resultados se memorizan un minuto. El CLI no expone
+desglose por proyecto ni tokens/coste por día, así que esas vistas ya no
+existen.
+
 ## Cuota y restante
 
 Bajo cada medidor se muestra el consumo y, además, **cuánto queda** en % y en
@@ -90,13 +106,13 @@ extensión los descarga (botón **Actualizar** en *General → Cuota*) desde el
 `.mdx` de la
 [documentación de OpenCode Go](https://opencode.ai/v2/docs/console/go/) y los cachea
 en `~/.cache/opencode-usage/go-models.json`. El *modelo de referencia* puede
-elegirse a mano o dejarse en **Automático** (el modelo Go más usado este mes,
-consultado en `opencode.db` en modo solo lectura).
+elegirse a mano o dejarse en **Automático** (el modelo Go más usado este mes
+según `opencode stats`, con caché de una hora).
 
 Fracciones de la cuota mensual (según la documentación):
 
 | Ventana | Fracción |
-| --- | --- |
+|---|---|
 | 5 horas | 20% |
 | Semanal | 50% |
 | Mensual | 100% |
@@ -121,18 +137,19 @@ referencia frente al modelo elegido.
 
 ## Estructura
 
-```text
+```
 opencode-usage/
 ├── metadata.json
 ├── extension.js      # sección en el menú del reloj (GNOME Shell)
 ├── prefs.js          # ventana de Preferencias (UI)
 ├── data.js           # acceso a datos (CLI v2, API de cuota, docs, caché)
+├── widgets.js        # helpers y widgets Cairo (medidor, heatmap, barras)
 ├── stylesheet.css
 ├── Makefile
 ├── icons/            # iconos simbólicos (GNOME Icon Development Kit, CC0)
 ├── po/               # traducciones (.pot y .po; en.po)
 ├── locale/           # .mo compilados (generado por make)
-├── tests/            # pruebas del parser de la doc (gjs -m)
+├── tests/            # pruebas de funciones puras (gjs -m)
 └── schemas/
     └── org.gnome.shell.extensions.opencode-usage.gschema.xml
 ```
@@ -156,9 +173,12 @@ traducir y `make translations`.
 Iconos de las pestañas y listas de Preferencias:
 
 | Uso | Icono | Origen |
-| --- | --- | --- |
+|---|---|---|
 | Pestaña General | `ocu-settings-symbolic` | IDK (`cogged-wheel`) |
+| Pestaña Estadísticas | `ocu-graph-symbolic` | IDK (`graph`) |
 | Pestaña Avanzado | `ocu-sliders-symbolic` | IDK (`sliders`) |
+| Por modelo | `ocu-brain-symbolic` | IDK (`brain-augmented`) |
+| Resúmenes | `document-open-recent-symbolic` | Tema (Adwaita) |
 
 Los iconos del
 [GNOME Icon Development Kit](https://gitlab.gnome.org/Teams/Design/icon-development-kit)

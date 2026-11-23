@@ -23,9 +23,12 @@ const UA_CLIENT = 'cli';
 
 const CLI_TIMEOUT_MS = 25000;
 const CLI_SHORT_TIMEOUT_MS = 10000;
+const STATS_TTL_MS = 60000;
+const GO_MODEL_TTL_MS = 3600000;
 
 const CACHE_DIR = () => GLib.get_user_cache_dir() + '/opencode-usage';
 const MODELS_CACHE = () => CACHE_DIR() + '/go-models.json';
+const GO_MODEL_CACHE = () => CACHE_DIR() + '/go-model.json';
 const GO_MODELS_DOCS = [
   'https://raw.githubusercontent.com/anomalyco/opencode/dev/services/www/src/docs/content/console/go.mdx',
   'https://raw.githubusercontent.com/anomalyco/opencode/dev/packages/web/src/content/docs/es/go.mdx',
@@ -192,37 +195,147 @@ async function fetchUsage(settings, {session} = {}) {
   throw firstError ?? new Error('respuesta inesperada');
 }
 
-/* ------------------------------------------------- modelo de referencia -- */
+/* ------------------------------------------------------------ estadísticas -- */
 
-const DB_PATH = () => GLib.get_user_data_dir() + '/opencode/opencode.db';
-
-async function query(sql) {
-  const db = DB_PATH();
-  if (!GLib.file_test(db, GLib.FileTest.EXISTS))
-    return [];
-  const proc = Gio.Subprocess.new(
-    ['sqlite3', '-readonly', '-json', db, sql],
-    Gio.SubprocessFlags.STDOUT_PIPE);
-  const [stdout] = await proc.communicate_utf8_async(null, null);
-  return JSON.parse(stdout || '[]');
+function startOfDay() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
 }
 
-const MOST_USED_SQL = `
-SELECT json_extract(model, '$.id') AS m, COUNT(*) AS n
-  FROM session
- WHERE json_extract(model, '$.providerID') = 'opencode-go'
-   AND strftime('%Y-%m', time_updated/1000, 'unixepoch', 'localtime')
-     = strftime('%Y-%m', 'now', 'localtime')
- GROUP BY m ORDER BY n DESC LIMIT 1;`;
+function startOfMonth() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(1);
+  return d.getTime();
+}
 
-/* Modelo Go más usado del mes, para la referencia automática del menú. */
-async function mostUsedGoModel() {
-  try {
-    const rows = await query(MOST_USED_SQL);
-    return rows?.[0]?.m ?? null;
-  } catch (_e) {
+let _allMemo = null;
+
+/* Estadísticas globales (con modelos, actividad diaria y rachas). */
+async function statsAll() {
+  if (_allMemo && Date.now() - _allMemo.at < STATS_TTL_MS)
+    return _allMemo.data;
+  const data = await runCliJson(['stats', '--json', '--all', '--full']);
+  _allMemo = {at: Date.now(), data};
+  return data;
+}
+
+function normalizeStats(s) {
+  if (!s)
     return null;
+  const t = s.tokens ?? {};
+  return {
+    sessions: Number(s.sessions ?? 0),
+    steps: Number(s.steps ?? 0),
+    cost: Number(s.cost ?? 0),
+    tokens: Number(t.input ?? 0) + Number(t.output ?? 0),
+    activeDays: s.activeDays ?? null,
+    streak: s.streak ?? null,
+    models: s.models ?? null,
+    activity: s.activity ?? null,
+  };
+}
+
+/* Rango exacto (epoch en ms) vía `opencode api`. */
+async function statsRange(fromMs, toMs) {
+  const out = await runCliJson(['api', 'experimental.session.stats',
+    '--param', `from=${fromMs}`, '--param', `to=${toMs}`]);
+  return out?.data ?? null;
+}
+
+function modelsOf(stats) {
+  return (stats?.models ?? []).map(m => ({
+    id: m.model?.id ?? null,
+    providerID: m.model?.providerID ?? null,
+    steps: Number(m.steps ?? 0),
+    cost: Number(m.cost ?? 0),
+    tokens: Number(m.tokens?.input ?? 0) + Number(m.tokens?.output ?? 0),
+  })).filter(m => m.id);
+}
+
+/* Resúmenes por periodo: el CLI no tiene bandera de mes, así que ese rango
+   se pide con from/to exactos. */
+async function periodStats() {
+  const [today, week, month, all] = await Promise.all([
+    runCliJson(['stats', '--json', '--days', '0']).catch(() => null),
+    runCliJson(['stats', '--json', '--days', '7']).catch(() => null),
+    statsRange(startOfMonth(), Date.now()).catch(() => null),
+    statsAll().catch(() => null),
+  ]);
+  const rows = [
+    ['Hoy', today],
+    ['7 días', week],
+    ['Este mes', month],
+    ['Global', all],
+  ];
+  return rows.map(([periodo, s]) => ({periodo, ...(normalizeStats(s) ?? {
+    sessions: 0, steps: 0, cost: 0, tokens: 0, activeDays: null, streak: null, models: null, activity: null,
+  })}));
+}
+
+/* Top de modelos por coste (global). */
+async function topModels(limit = 10) {
+  const stats = await statsAll();
+  return modelsOf(stats).sort((a, b) => b.cost - a.cost).slice(0, limit);
+}
+
+/* Actividad diaria del CLI (pasos por día) → Map 'YYYY-MM-DD' -> {steps}. */
+function activityMap(activity) {
+  const map = new Map();
+  for (const a of activity ?? []) {
+    if (a?.date)
+      map.set(a.date, {steps: Number(a.steps ?? 0)});
   }
+  return map;
+}
+
+/* ------------------------------------------------- modelo de referencia -- */
+
+function readGoModelCache() {
+  try {
+    const [, contents] = Gio.File.new_for_path(GO_MODEL_CACHE()).load_contents(null);
+    const c = JSON.parse(new TextDecoder().decode(contents));
+    if (c?.model && c.updatedAt && Date.now() - Date.parse(c.updatedAt) < GO_MODEL_TTL_MS)
+      return c.model;
+  } catch (_e) {
+    /* sin caché */
+  }
+  return null;
+}
+
+function writeGoModelCache(model) {
+  try {
+    GLib.mkdir_with_parents(CACHE_DIR(), 0o755);
+    Gio.File.new_for_path(GO_MODEL_CACHE()).replace_contents(
+      new TextEncoder().encode(JSON.stringify({updatedAt: new Date().toISOString(), model})),
+      null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+  } catch (_e) {
+    /* sin caché */
+  }
+}
+
+/* El modelo Go más usado del mes. Se cachea porque el menú del reloj lo pide
+   al abrirse y no puede esperar a `opencode stats`. */
+async function mostUsedGoModel() {
+  const cached = readGoModelCache();
+  if (cached)
+    return cached;
+  const pick = list => {
+    const go = list.filter(m => m.providerID === 'opencode-go');
+    return (go.sort((a, b) => b.steps - a.steps)[0] ?? go[0])?.id ?? null;
+  };
+  try {
+    const month = modelsOf(await statsRange(startOfMonth(), Date.now()));
+    const top = pick(month) ?? pick(modelsOf(await statsAll()));
+    if (top) {
+      writeGoModelCache(top);
+      return top;
+    }
+  } catch (_e) {
+    /* sin datos locales */
+  }
+  return null;
 }
 
 /* ------------------------------------------------- límites de la doc Go -- */
@@ -311,6 +424,6 @@ async function fetchModelLimits(settings) {
 }
 
 export {cliVersion, formatUserAgent, resolveUserAgent, usageCredentials, fetchUsage,
-  mostUsedGoModel,
+  statsAll, periodStats, topModels, activityMap, mostUsedGoModel,
   parseModelLimits, normalizeModel, matchModel, loadModelLimits, saveModelLimits,
   fetchModelLimits};

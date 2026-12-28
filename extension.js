@@ -303,7 +303,7 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     const cache = loadModelLimits();
     const ref = this._settings.get_string('reference-model') || this._localStats?.goModel || '';
     const hit = cache ? matchModel(cache.models, ref) : null;
-    const limit = hit ? hit.limit : this._settings.get_double('quota-monthly');
+    const limit = hit?.limit ?? this._settings.get_double('quota-monthly');
     if (!limit)
       return null;
     const pct = Math.min(100, monthly.percent ?? 0);

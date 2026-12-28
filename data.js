@@ -29,9 +29,11 @@ const GO_MODEL_TTL_MS = 3600000;
 const CACHE_DIR = () => GLib.get_user_cache_dir() + '/opencode-usage';
 const MODELS_CACHE = () => CACHE_DIR() + '/go-models.json';
 const GO_MODEL_CACHE = () => CACHE_DIR() + '/go-model.json';
+const GO_CONSOLE_URL = 'https://opencode.ai/console/go';
+const MODELSDEV_URL = 'https://models.dev/api.json';
 const GO_MODELS_DOCS = [
+  'https://raw.githubusercontent.com/anomalyco/opencode/dev/services/site/src/docs/content/console/go.mdx',
   'https://raw.githubusercontent.com/anomalyco/opencode/dev/services/www/src/docs/content/console/go.mdx',
-  'https://raw.githubusercontent.com/anomalyco/opencode/dev/packages/web/src/content/docs/es/go.mdx',
 ];
 
 /* ---------------------------------------------------------------- CLI v2 -- */
@@ -257,17 +259,15 @@ function modelsOf(stats) {
 /* Resúmenes por periodo: el CLI no tiene bandera de mes, así que ese rango
    se pide con from/to exactos. */
 async function periodStats() {
-  const [today, week, month, all] = await Promise.all([
+  const [today, week, month] = await Promise.all([
     runCliJson(['stats', '--json', '--days', '0']).catch(() => null),
     runCliJson(['stats', '--json', '--days', '7']).catch(() => null),
     statsRange(startOfMonth(), Date.now()).catch(() => null),
-    statsAll().catch(() => null),
   ]);
   const rows = [
     ['Hoy', today],
     ['7 días', week],
     ['Este mes', month],
-    ['Global', all],
   ];
   return rows.map(([periodo, s]) => ({periodo, ...(normalizeStats(s) ?? {
     sessions: 0, steps: 0, cost: 0, tokens: 0, activeDays: null, streak: null, models: null, activity: null,
@@ -371,13 +371,40 @@ function parseModelLimits(text) {
   return out;
 }
 
+/* La consola pública de Go trae la tabla real: modelo, peticiones estimadas
+   por 5 h y límite mensual. La doc ya no publica esos límites. */
+function decodeEntities(s) {
+  return s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+}
+
+function parseGoConsole(html) {
+  const out = [];
+  const rows = html.matchAll(/<tr\b[^>]*data-model="([^"]+)"[^>]*>([\s\S]*?)<\/tr>/g);
+  for (const [, id, body] of rows) {
+    const title = body.match(/title="([^"]+)"/);
+    const name = decodeEntities(title ? title[1] : id);
+    const text = decodeEntities(body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+
+    const reqM = text.match(/Go:\s*([\d,]+|∞)/);
+    const limM = text.match(/Go:\s*\$([\d,]+(?:\.\d+)?)/);
+    const unlimited = /Go:\s*∞/.test(text);
+    const requests5h = reqM && reqM[1] !== '∞'
+      ? Number(reqM[1].replace(/,/g, '')) : null;
+    const limit = limM ? Number(limM[1].replace(/,/g, '')) : null;
+    out.push({id, model: name, limit, requests5h, free: !limit && unlimited});
+  }
+  return out;
+}
+
 function matchModel(models, id) {
   const n = normalizeModel(id);
   if (!n || !models?.length)
     return null;
-  return models.find(m => normalizeModel(m.model) === n)
-    ?? models.find(m => normalizeModel(m.model).startsWith(n))
-    ?? models.find(m => n.startsWith(normalizeModel(m.model)))
+  const keys = m => [m.id, m.model].filter(Boolean).map(normalizeModel).filter(Boolean);
+  return models.find(m => keys(m).includes(n))
+    ?? models.find(m => keys(m).some(k => k.startsWith(n)))
+    ?? models.find(m => keys(m).some(k => n.startsWith(k)))
     ?? null;
 }
 
@@ -402,28 +429,145 @@ function saveModelLimits(models) {
   }
 }
 
+/* Metadatos de models.dev (open weights, contexto) y retención de la doc. */
+function parseModelsDev(data, provider = 'opencode-go') {
+  const models = data?.[provider]?.models ?? {};
+  const out = {};
+  for (const [id, m] of Object.entries(models)) {
+    const ow = m.open_weights;
+    out[id] = {
+      openWeights: ow === true ? true : (ow === false ? false : null),
+      context: m.limit?.context ?? null,
+      output: m.limit?.output ?? null,
+    };
+  }
+  return out;
+}
+
+function parseRetention(mdx) {
+  const out = {};
+  for (const line of mdx.split('\n')) {
+    const t = line.trim();
+    if (!t.startsWith('|'))
+      continue;
+    const cells = t.split('|').map(c => c.trim());
+    const name = cells[1] ?? '';
+    const val = cells[cells.length - 2] ?? '';
+    if (!name || /^[-:]+$/.test(name) || ['model', 'modelo'].includes(name.toLowerCase()))
+      continue;
+    const m = val.match(/(\d+)\s*days?/i);
+    if (m)
+      out[name] = Number(m[1]);
+  }
+  return out;
+}
+
+function findRetention(retention, model) {
+  if (!retention)
+    return null;
+  const keys = [model.id, model.model].filter(Boolean).map(normalizeModel).filter(Boolean);
+  const entries = Object.entries(retention).map(([k, v]) => [normalizeModel(k), v]);
+  for (const k of keys) {
+    const exact = entries.find(([ek]) => ek === k);
+    if (exact)
+      return exact[1];
+  }
+  for (const k of keys) {
+    const partial = entries.find(([ek]) => ek.startsWith(k) || k.startsWith(ek));
+    if (partial)
+      return partial[1];
+  }
+  return null;
+}
+
+function enrichModels(models, {meta = {}, retention = {}} = {}) {
+  return models.map(m => {
+    const md = meta[m.id] ?? {};
+    const contributor = /contributor/i.test(m.id ?? '') || /contributor/i.test(m.model ?? '');
+    return {
+      ...m,
+      openWeights: md.openWeights ?? null,
+      context: md.context ?? null,
+      retentionDays: findRetention(retention, m),
+      contributor,
+      training: contributor,
+    };
+  });
+}
+
+async function fetchModelMetadata(settings) {
+  const session = new Soup.Session({timeout: 45});
+  session.set_user_agent(await resolveUserAgent(settings));
+
+  const [meta, retention] = await Promise.all([
+    (async () => {
+      try {
+        const msg = Soup.Message.new('GET', MODELSDEV_URL);
+        msg.request_headers.append('Accept', 'application/json');
+        const bytes = await session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null);
+        return parseModelsDev(JSON.parse(new TextDecoder().decode(bytes.get_data())));
+      } catch (_e) {
+        return {};
+      }
+    })(),
+    (async () => {
+      try {
+        const msg = Soup.Message.new('GET', GO_MODELS_DOCS[0]);
+        msg.request_headers.append('Accept', 'text/plain');
+        const bytes = await session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null);
+        return parseRetention(new TextDecoder().decode(bytes.get_data()));
+      } catch (_e) {
+        return {};
+      }
+    })(),
+  ]);
+
+  return {meta, retention};
+}
+
 async function fetchModelLimits(settings) {
   const session = new Soup.Session({timeout: 20});
   session.set_user_agent(await resolveUserAgent(settings));
 
-  let lastError = null;
-  for (const url of GO_MODELS_DOCS) {
-    try {
-      const msg = Soup.Message.new('GET', url);
-      msg.request_headers.append('Accept', 'text/plain');
-      const bytes = await session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null);
-      const models = parseModelLimits(new TextDecoder().decode(bytes.get_data()));
-      if (models.length > 0)
-        return models;
-      lastError = new Error(`la documentación no contiene modelos: ${url}`);
-    } catch (e) {
-      lastError = e;
-    }
+  let models = [];
+  // 1) Consola pública: límites y peticiones estimadas (fuente actual).
+  try {
+    const msg = Soup.Message.new('GET', GO_CONSOLE_URL);
+    msg.request_headers.append('Accept', 'text/html');
+    const bytes = await session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null);
+    models = parseGoConsole(new TextDecoder().decode(bytes.get_data()));
+  } catch (_e) {
+    /* sigue con la documentación */
   }
-  throw lastError ?? new Error('no se pudieron parsear los modelos de la documentación');
+
+  // 2) Documentación (formato antiguo, por si la consola cambia).
+  if (models.length === 0) {
+    let lastError = null;
+    for (const url of GO_MODELS_DOCS) {
+      try {
+        const msg = Soup.Message.new('GET', url);
+        msg.request_headers.append('Accept', 'text/plain');
+        const bytes = await session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null);
+        const parsed = parseModelLimits(new TextDecoder().decode(bytes.get_data()));
+        if (parsed.length > 0) {
+          models = parsed;
+          break;
+        }
+        lastError = new Error(`la documentación no contiene modelos: ${url}`);
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    if (models.length === 0)
+      throw lastError ?? new Error('no se pudieron parsear los modelos de la documentación');
+  }
+
+  const extra = await fetchModelMetadata(settings);
+  return enrichModels(models, extra);
 }
 
 export {cliVersion, formatUserAgent, resolveUserAgent, usageCredentials, fetchUsage,
   statsAll, periodStats, topModels, activityMap, mostUsedGoModel,
-  parseModelLimits, normalizeModel, matchModel, loadModelLimits, saveModelLimits,
+  parseModelLimits, parseGoConsole, parseModelsDev, parseRetention, enrichModels,
+  normalizeModel, matchModel, loadModelLimits, saveModelLimits,
   fetchModelLimits};

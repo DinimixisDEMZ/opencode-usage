@@ -16,7 +16,7 @@ reinicio.
 Al pie, la **cuota mensual en dólares** del modelo de referencia (usado y
 restante), coherente con las barras:
 
-```
+```text
 Mes $21.90 / $30.00          queda $8.10
 ```
 
@@ -28,11 +28,13 @@ Todos los datos salen de las **interfaces oficiales de opencode v2**; la
 extensión no lee archivos internos ni duplica su lógica de autenticación:
 
 | Dato | Interfaz |
-|---|---|
+| --- | --- |
 | Credenciales | `opencode auth export` (token OAuth de Console y/o API key) |
 | Versión | `opencode --version` |
 | Estadísticas locales | `opencode stats --json` |
-| Rangos exactos (mes) | `opencode api experimental.session.stats --param from/to` |
+| Rangos exactos | `opencode api experimental.session.stats` |
+| Límites y ofertas | consola pública de Go |
+| Metadatos de modelos | models.dev y tabla de privacidad de la doc |
 
 - La **cuota** se consulta con `GET https://opencode.ai/zen/go/v1/usage`
   usando el token OAuth de Console que ya usa el CLI (con la API key de Go
@@ -84,7 +86,7 @@ gnome-extensions enable opencode-usage@dinimixis
 La ventana de Preferencias incluye una página **Estadísticas** que consulta
 `opencode stats --json` (y `opencode api` para el rango del mes):
 
-- **Resúmenes** por periodo: Hoy, 7 días, Este mes y Global (coste, pasos y
+- **Resúmenes** por periodo: Hoy, 7 días y Este mes (coste, pasos y
   tokens).
 - **Por modelo**: coste, pasos y tokens de los 10 modelos más costosos (con su
   `providerID`).
@@ -95,24 +97,48 @@ segundo plano) y los resultados se memorizan un minuto. El CLI no expone
 desglose por proyecto ni tokens/coste por día, así que esas vistas ya no
 existen.
 
+## Ofertas y recomendación
+
+La página **Ofertas** de Preferencias lista los modelos de Go ordenados por
+consumo, usando las **peticiones estimadas por 5 h** de la consola pública
+(más peticiones = menos gasto por petición) y el **límite mensual** de cada
+modelo. El orden ya implica la recomendación (la primera fila es la mejor
+según consumo) y cada modelo puede fijarse como *modelo de referencia* con
+**Usar**.
+
+Cada fila muestra además:
+
+- **Licencia**: candado abierto (open weights), candado cerrado (propietario)
+  o triángulo (licencia especial, p. ej. Contributor).
+- **Datos**: escudo alto (no entrena por defecto) o bajo (Contributor que
+  comparte datos para entrenar); el tooltip indica la retención en días.
+- **Contexto** y retención en el subtítulo.
+
+Los iconos van a la izquierda del título y usan la paleta de Adwaita: verde
+(open weights / sin entrenar), amarillo (retención o licencia especial) y rojo
+(cerrado o entrena).
+
+Los metadatos salen de [models.dev](https://models.dev) (`open_weights`,
+contexto) y de la tabla de privacidad de la documentación (retención).
+
 ## Cuota y restante
 
 Bajo cada medidor se muestra el consumo y, además, **cuánto queda** en % y en
 dólares. La API solo devuelve el porcentaje usado, así que el importe en $ se
 calcula a partir del **límite mensual del modelo de referencia**.
 
-Los límites son **por modelo** y la documentación oficial los publica. La
-extensión los descarga (botón **Actualizar** en *General → Cuota*) desde el
-`.mdx` de la
-[documentación de OpenCode Go](https://opencode.ai/v2/docs/console/go/) y los cachea
-en `~/.cache/opencode-usage/go-models.json`. El *modelo de referencia* puede
-elegirse a mano o dejarse en **Automático** (el modelo Go más usado este mes
-según `opencode stats`, con caché de una hora).
+Los límites son **por modelo** y la fuente que los publica es la
+[consola pública de Go](https://opencode.ai/console/go). La extensión la
+descarga (botones **Actualizar** en *General → Cuota* y en *Ofertas*) y cachea
+el resultado en `~/.cache/opencode-usage/go-models.json`. El *modelo de
+referencia* puede elegirse a mano, desde la página **Ofertas**, o dejarse en
+**Automático** (el modelo Go más usado este mes según `opencode stats`, con
+caché de una hora).
 
 Fracciones de la cuota mensual (según la documentación):
 
 | Ventana | Fracción |
-|---|---|
+| --- | --- |
 | 5 horas | 20% |
 | Semanal | 50% |
 | Mensual | 100% |
@@ -137,7 +163,7 @@ referencia frente al modelo elegido.
 
 ## Estructura
 
-```
+```text
 opencode-usage/
 ├── metadata.json
 ├── extension.js      # sección en el menú del reloj (GNOME Shell)
@@ -173,9 +199,10 @@ traducir y `make translations`.
 Iconos de las pestañas y listas de Preferencias:
 
 | Uso | Icono | Origen |
-|---|---|---|
+| --- | --- | --- |
 | Pestaña General | `ocu-settings-symbolic` | IDK (`cogged-wheel`) |
 | Pestaña Estadísticas | `ocu-graph-symbolic` | IDK (`graph`) |
+| Pestaña Ofertas | `starred-symbolic` | Tema (Adwaita) |
 | Pestaña Avanzado | `ocu-sliders-symbolic` | IDK (`sliders`) |
 | Por modelo | `ocu-brain-symbolic` | IDK (`brain-augmented`) |
 | Resúmenes | `document-open-recent-symbolic` | Tema (Adwaita) |

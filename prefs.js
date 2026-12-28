@@ -16,7 +16,6 @@ const periodName = (p) => {
     case 'Hoy': return _('Hoy');
     case '7 días': return _('7 días');
     case 'Este mes': return _('Este mes');
-    case 'Global': return _('Global');
     default: return p;
   }
 };
@@ -46,13 +45,15 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     }
 
     const statsPage = this._buildStatsPage(settings);
+    const offersPage = this._buildOffersPage(settings);
+    window.add(offersPage);
     window.add(statsPage);
-    window.add(this._buildGeneralPage(settings));
+    window.add(this._buildGeneralPage(settings, window, offersPage));
     window.add(this._buildAdvancedPage(settings));
   }
 
 
-  _buildGeneralPage(settings) {
+  _buildGeneralPage(settings, window, offersPage) {
     const page = new Adw.PreferencesPage({
       title: _('General'),
       icon_name: 'ocu-settings-symbolic',
@@ -80,23 +81,30 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       subtitle: _('Determina la cuota mensual con la que se calcula el restante'),
     });
     const quotaHint = (n, when) => n === 0
-      ? _('Pulsa "Actualizar" para cargar los modelos y sus cuotas desde la documentación oficial.')
+      ? _('Pulsa "Actualizar" para cargar los modelos y sus cuotas desde la consola pública.')
       : `${n} ${_('modelos cargados')}${when ? ' · ' + when.slice(0, 10) : ''} · 5h 20% · semanal 50% · mensual 100%.`;
 
+    let syncingModel = false;
     const rebuildModelList = () => {
+      syncingModel = true;
       const cache = loadModelLimits();
       const models = cache?.models ?? [];
+      const current = settings.get_string('reference-model');
       const list = new Gtk.StringList();
       list.append(_('Automático (modelo más usado)'));
-      for (const m of models)
-        list.append(`${m.model} — $${m.limit}`);
-      rowModel.set_model(list);
-      const current = settings.get_string('reference-model');
+      for (const m of models) {
+        const tail = m.limit ? `$${m.limit}` : (m.free ? _('Gratis') : _('sin límite'));
+        list.append(`${m.model} — ${tail}`);
+      }
       const i = current ? models.findIndex(m => m.model === current) : -1;
+      rowModel.set_model(list);
       rowModel.set_selected(i >= 0 ? i + 1 : 0);
+      syncingModel = false;
       groupQuota.set_description(quotaHint(models.length, cache?.fetchedAt));
     };
     rowModel.connect('notify::selected', () => {
+      if (syncingModel)
+        return;
       const models = loadModelLimits()?.models ?? [];
       const sel = rowModel.get_selected();
       settings.set_string('reference-model',
@@ -105,7 +113,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
 
     const rowRefresh = new Adw.ActionRow({
       title: _('Modelos y cuotas'),
-      subtitle: _('Desde la documentación oficial de OpenCode Go'),
+      subtitle: _('Desde la consola pública de Go'),
     });
     const btnRefresh = new Gtk.Button({label: _('Actualizar'), valign: Gtk.Align.CENTER});
     btnRefresh.connect('clicked', async () => {
@@ -123,6 +131,14 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     });
     rowRefresh.add_suffix(btnRefresh);
 
+    const rowOffers = new Adw.ActionRow({
+      title: _('Ofertas y recomendación'),
+      subtitle: _('Modelos ordenados por consumo'),
+    });
+    const btnOffers = new Gtk.Button({label: _('Ver'), valign: Gtk.Align.CENTER});
+    btnOffers.connect('clicked', () => window.set_visible_page(offersPage));
+    rowOffers.add_suffix(btnOffers);
+
     const rowQuota = new Adw.SpinRow({
       title: _('Cuota mensual de respaldo (US$)'),
       subtitle: _('Se usa si no hay modelos cargados'),
@@ -138,9 +154,161 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
 
     groupQuota.add(rowModel);
     groupQuota.add(rowRefresh);
+    groupQuota.add(rowOffers);
     groupQuota.add(rowQuota);
     rebuildModelList();
     page.add(groupQuota);
+
+    return page;
+  }
+
+  _buildOffersPage(settings) {
+    const page = new Adw.PreferencesPage({
+      title: _('Ofertas'),
+      icon_name: 'starred-symbolic',
+    });
+
+    const group = new Adw.PreferencesGroup({
+      title: _('Modelos y ofertas'),
+      description: _('Menos consumo = más peticiones estimadas por 5 h. Candado: licencia (verde abierta, rojo cerrada, amarillo especial); escudo: datos (verde sin entrenar, amarillo retención, rojo entrena). Fuente: consola pública y models.dev.'),
+    });
+
+    const rowSort = new Adw.ComboRow({title: _('Ordenar por')});
+    const sortList = new Gtk.StringList();
+    sortList.append(_('Menos consumo (peticiones por 5 h)'));
+    sortList.append(_('Mayor allowance (límite mensual)'));
+    rowSort.set_model(sortList);
+    rowSort.set_selected(0);
+    group.add(rowSort);
+
+    const rowRefresh = new Adw.ActionRow({
+      title: _('Actualizar ofertas'),
+      subtitle: _('Desde la consola pública de Go'),
+    });
+    const btnRefresh = new Gtk.Button({label: _('Actualizar'), valign: Gtk.Align.CENTER});
+    rowRefresh.add_suffix(btnRefresh);
+    group.add(rowRefresh);
+
+    const listGroup = new Adw.PreferencesGroup();
+    page.add(group);
+    page.add(listGroup);
+
+    let models = loadModelLimits()?.models ?? [];
+    let rows = [];
+
+    const fmtNum = n => n == null ? '—'
+      : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const fmtContext = n => {
+      if (!n)
+        return null;
+      if (n >= 1048576)
+        return `${Math.round(n / 1048576)}M`;
+      if (n >= 1000)
+        return `${Math.round(n / 1000)}K`;
+      return String(n);
+    };
+    const subtitleOf = m => {
+      const parts = [];
+      parts.push(m.free ? _('Gratis') : `${fmtNum(m.requests5h)} ${_('pet./5 h')}`);
+      parts.push(m.limit ? `${_('límite')} $${m.limit}` : _('sin límite'));
+      const ctx = fmtContext(m.context);
+      if (ctx)
+        parts.push(`${_('contexto')} ${ctx}`);
+      if (m.retentionDays != null)
+        parts.push(`${_('retención')} ${m.retentionDays} d`);
+      return parts.join(' · ');
+    };
+    const licenseIcon = m => {
+      if (m.contributor)
+        return ['emblem-important-symbolic', _('Licencia especial (Contributor: comparte datos para entrenar)'), 'warning'];
+      if (m.openWeights === true)
+        return ['changes-allow-symbolic', _('Pesos abiertos (open weights)'), 'success'];
+      if (m.openWeights === false)
+        return ['changes-prevent-symbolic', _('Cerrado (propietario)'), 'error'];
+      return null;
+    };
+    const dataIcon = m => {
+      const ret = m.retentionDays != null ? ` · ${_('retención')} ${m.retentionDays} d` : '';
+      if (m.contributor || m.training === true)
+        return ['security-low-symbolic', _('Recopila datos para entrenar: Sí') + ret, 'error'];
+      if (m.training === false) {
+        const cls = m.retentionDays != null && m.retentionDays > 0 ? 'warning' : 'success';
+        return ['security-high-symbolic', _('No recopila para entrenar (por defecto)') + ret, cls];
+      }
+      return ['dialog-warning-symbolic', _('Recopilación de datos: según la configuración de privacidad') + ret, 'warning'];
+    };
+
+    const render = () => {
+      for (const row of rows)
+        listGroup.remove(row);
+      rows = [];
+
+      const sorted = [...models].sort((a, b) => {
+        if (rowSort.get_selected() === 1) {
+          const la = a.limit ?? (a.free ? Number.MAX_SAFE_INTEGER : -1);
+          const lb = b.limit ?? (b.free ? Number.MAX_SAFE_INTEGER : -1);
+          return lb - la;
+        }
+        const ra = a.free ? Number.MAX_SAFE_INTEGER : (a.requests5h ?? -1);
+        const rb = b.free ? Number.MAX_SAFE_INTEGER : (b.requests5h ?? -1);
+        if (rb !== ra)
+          return rb - ra;
+        return (b.limit ?? 0) - (a.limit ?? 0);
+      });
+
+      const current = settings.get_string('reference-model');
+      sorted.forEach(m => {
+        const row = new Adw.ActionRow({title: m.model, subtitle: subtitleOf(m)});
+        const prefix = new Gtk.Box({spacing: 6, valign: Gtk.Align.CENTER});
+        for (const ic of [licenseIcon(m), dataIcon(m)]) {
+          if (ic) {
+            prefix.append(new Gtk.Image({
+              icon_name: ic[0],
+              tooltip_text: ic[1],
+              css_classes: [ic[2]],
+            }));
+          }
+        }
+        if (prefix.get_first_child())
+          row.add_prefix(prefix);
+        const inUse = current === m.model;
+        const use = new Gtk.Button({
+          label: inUse ? _('En uso') : _('Usar'),
+          valign: Gtk.Align.CENTER,
+          tooltip_text: _('Usar como modelo de referencia'),
+        });
+        if (inUse)
+          use.set_sensitive(false);
+        use.connect('clicked', () => {
+          settings.set_string('reference-model', m.model);
+          render();
+        });
+        row.add_suffix(use);
+        listGroup.add(row);
+        rows.push(row);
+      });
+    };
+
+    const refresh = async () => {
+      btnRefresh.set_sensitive(false);
+      btnRefresh.set_label('…');
+      try {
+        models = await fetchModelLimits(settings);
+        saveModelLimits(models);
+        render();
+      } catch (e) {
+        rowRefresh.set_subtitle(_('Error') + ': ' + e.message);
+      } finally {
+        btnRefresh.set_label(_('Actualizar'));
+        btnRefresh.set_sensitive(true);
+      }
+    };
+
+    btnRefresh.connect('clicked', refresh);
+    rowSort.connect('notify::selected', render);
+    render();
+    if (models.length === 0)
+      refresh();
 
     return page;
   }
@@ -375,7 +543,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     /* --- Carpetas locales --- */
     const folderPeriods = new Adw.ExpanderRow({
       title: _('Resúmenes'),
-      subtitle: _('Hoy · 7 días · Este mes · Global'),
+      subtitle: _('Hoy · 7 días · Este mes'),
       expanded: true,
     });
     const folderModels = new Adw.ExpanderRow({title: _('Por modelo'), subtitle: _('Top 10 por coste')});

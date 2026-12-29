@@ -170,7 +170,6 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
 
     const group = new Adw.PreferencesGroup({
       title: _('Modelos y ofertas'),
-      description: _('Menos consumo = más peticiones estimadas por 5 h. Candado: licencia (verde abierta, rojo cerrada, amarillo especial); escudo: datos (verde sin entrenar, amarillo retención, rojo entrena). Fuente: consola pública y models.dev.'),
     });
 
     const rowSort = new Adw.ComboRow({title: _('Ordenar por')});
@@ -325,7 +324,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
 
     const rowDetect = new Adw.ActionRow({
       title: _('Detectar versión de OpenCode'),
-      subtitle: _('Usa el User-Agent del CLI v2 (opencode/canal/versión/cli) de la última sesión'),
+      subtitle: _('Usa el User-Agent del CLI v2 (opencode/canal/versión/cli) instalado'),
     });
     const swDetect = new Gtk.Switch({
       active: settings.get_boolean('detect-version'),

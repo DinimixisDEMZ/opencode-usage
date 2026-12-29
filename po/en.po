@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenCode Usage\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 22:51-0400\n"
+"POT-Creation-Date: 2026-12-29 10:17-0400\n"
 "PO-Revision-Date: 2026-10-17 17:20-0400\n"
 "Last-Translator: dinimixis\n"
 "Language-Team: English\n"
@@ -11,15 +11,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension.js:16 prefs.js:364
+#: extension.js:16 prefs.js:363
 msgid "5 horas"
 msgstr "5 hours"
 
-#: extension.js:18 prefs.js:365
+#: extension.js:18 prefs.js:364
 msgid "Semanal"
 msgstr "Weekly"
 
-#: extension.js:20 prefs.js:366
+#: extension.js:20 prefs.js:365
 msgid "Mensual"
 msgstr "Monthly"
 
@@ -47,7 +47,7 @@ msgstr "m"
 msgid "Uso de OpenCode"
 msgstr "OpenCode Usage"
 
-#: extension.js:223 prefs.js:118 prefs.js:188 prefs.js:302
+#: extension.js:223 prefs.js:118 prefs.js:187 prefs.js:301
 msgid "Actualizar"
 msgstr "Refresh"
 
@@ -63,17 +63,17 @@ msgstr "OpenCode Go disabled in Preferences."
 msgid "sin datos"
 msgstr "no data"
 
-#: extension.js:251 prefs.js:574 prefs.js:590
+#: extension.js:251 prefs.js:573 prefs.js:589
 msgid "No disponible"
 msgstr "Not available"
 
-#: extension.js:326 prefs.js:503
+#: extension.js:326 prefs.js:502
 msgid "Mes"
-msgstr "Month"
+msgstr "Monthly"
 
-#: extension.js:332 prefs.js:440 prefs.js:442
+#: extension.js:332 prefs.js:439 prefs.js:441
 msgid "queda"
-msgstr "left"
+msgstr "Remaining"
 
 #: prefs.js:16
 msgid "Hoy"
@@ -111,9 +111,7 @@ msgstr "Quota"
 msgid ""
 "Los límites de 5h y semanal son el 20% y el 50% del mensual (documentación "
 "de OpenCode Go)."
-msgstr ""
-"The 5h and weekly limits are 20% and 50% of the monthly one (OpenCode Go "
-"documentation)."
+msgstr "The 5h and weekly limits are 20% and 50% of the monthly limit (OpenCode Go documentation)."
 
 #: prefs.js:80
 msgid "Modelo de referencia"
@@ -121,10 +119,9 @@ msgstr "Reference model"
 
 #: prefs.js:81
 msgid "Determina la cuota mensual con la que se calcula el restante"
-msgstr "Sets the monthly quota used to compute what is left"
+msgstr "Sets the monthly quota used to compute the remaining amount"
 
 #: prefs.js:84
-#, fuzzy
 msgid ""
 "Pulsa \"Actualizar\" para cargar los modelos y sus cuotas desde la consola "
 "pública."
@@ -136,13 +133,13 @@ msgstr "models loaded"
 
 #: prefs.js:94
 msgid "Automático (modelo más usado)"
-msgstr "Automatic (most used)"
+msgstr "Automatic (most-used model)"
 
-#: prefs.js:96 prefs.js:212
+#: prefs.js:96 prefs.js:211
 msgid "Gratis"
 msgstr "Free"
 
-#: prefs.js:96 prefs.js:213
+#: prefs.js:96 prefs.js:212
 msgid "sin límite"
 msgstr "unlimited"
 
@@ -150,11 +147,11 @@ msgstr "unlimited"
 msgid "Modelos y cuotas"
 msgstr "Models and quotas"
 
-#: prefs.js:116 prefs.js:186
+#: prefs.js:116 prefs.js:185
 msgid "Desde la consola pública de Go"
 msgstr "From the Go public console"
 
-#: prefs.js:126 prefs.js:300
+#: prefs.js:126 prefs.js:299
 msgid "Error"
 msgstr "Error"
 
@@ -186,200 +183,184 @@ msgstr "Offers"
 msgid "Modelos y ofertas"
 msgstr "Models and offers"
 
-#: prefs.js:173
-msgid ""
-"Menos consumo = más peticiones estimadas por 5 h. Candado: licencia (verde "
-"abierta, rojo cerrada, amarillo especial); escudo: datos (verde sin "
-"entrenar, amarillo retención, rojo entrena). Fuente: consola pública y "
-"models.dev."
-msgstr ""
-"Less consumption = more estimated requests per 5 h. Padlock: license (green "
-"open, red closed, yellow special); shield: data (green no training, yellow "
-"retention, red trains). Source: public console and models.dev."
-
-#: prefs.js:176
+#: prefs.js:175
 msgid "Ordenar por"
 msgstr "Sort by"
 
-#: prefs.js:178
+#: prefs.js:177
 msgid "Menos consumo (peticiones por 5 h)"
 msgstr "Less consumption (requests per 5 h)"
 
-#: prefs.js:179
+#: prefs.js:178
 msgid "Mayor allowance (límite mensual)"
 msgstr "Higher allowance (monthly limit)"
 
-#: prefs.js:185
-#, fuzzy
+#: prefs.js:184
 msgid "Actualizar ofertas"
-msgstr "Refresh"
+msgstr "Refresh offers"
 
-#: prefs.js:212
+#: prefs.js:211
 msgid "pet./5 h"
 msgstr "req./5 h"
 
-#: prefs.js:213
+#: prefs.js:212
 msgid "límite"
 msgstr "limit"
 
-#: prefs.js:216
+#: prefs.js:215
 msgid "contexto"
 msgstr "context"
 
-#: prefs.js:218 prefs.js:231
+#: prefs.js:217 prefs.js:230
 msgid "retención"
 msgstr "retention"
 
-#: prefs.js:223
+#: prefs.js:222
 msgid "Licencia especial (Contributor: comparte datos para entrenar)"
 msgstr "Special license (Contributor: shares data for training)"
 
-#: prefs.js:225
+#: prefs.js:224
 msgid "Pesos abiertos (open weights)"
 msgstr "Open weights"
 
-#: prefs.js:227
+#: prefs.js:226
 msgid "Cerrado (propietario)"
 msgstr "Closed (proprietary)"
 
-#: prefs.js:233
+#: prefs.js:232
 msgid "Recopila datos para entrenar: Sí"
 msgstr "Collects data for training: Yes"
 
-#: prefs.js:236
+#: prefs.js:235
 msgid "No recopila para entrenar (por defecto)"
 msgstr "Does not collect for training (default)"
 
-#: prefs.js:238
+#: prefs.js:237
 msgid "Recopilación de datos: según la configuración de privacidad"
 msgstr "Data collection: per privacy settings"
 
-#: prefs.js:276
+#: prefs.js:275
 msgid "En uso"
 msgstr "In use"
 
-#: prefs.js:276
+#: prefs.js:275
 msgid "Usar"
 msgstr "Use"
 
-#: prefs.js:278
-#, fuzzy
+#: prefs.js:277
 msgid "Usar como modelo de referencia"
 msgstr "Use as reference model"
 
-#: prefs.js:318
+#: prefs.js:317
 msgid "Avanzado"
 msgstr "Advanced"
 
-#: prefs.js:322
+#: prefs.js:321
 msgid "Red"
 msgstr "Network"
 
-#: prefs.js:323
+#: prefs.js:322
 msgid ""
 "Cloudflare bloquea User-Agents genéricos; hay que imitar el del CLI de "
 "opencode."
 msgstr "Cloudflare blocks generic User-Agents; mimic the opencode CLI one."
 
-#: prefs.js:327
+#: prefs.js:326
 msgid "Detectar versión de OpenCode"
 msgstr "Detect OpenCode version"
 
-#: prefs.js:328
-msgid ""
-"Usa el User-Agent del CLI v2 (opencode/canal/versión/cli) de la última sesión"
-msgstr ""
-"Uses the v2 CLI User-Agent (opencode/channel/version/cli) from the last "
-"session"
+#: prefs.js:327
+msgid "Usa el User-Agent del CLI v2 (opencode/canal/versión/cli) instalado"
+msgstr "Uses the v2 CLI User-Agent (opencode/channel/version/cli) of the installed CLI"
 
-#: prefs.js:338
+#: prefs.js:337
 msgid "User-Agent (respaldo)"
 msgstr "User-Agent (fallback)"
 
-#: prefs.js:353
+#: prefs.js:352
 msgid "Estadísticas"
 msgstr "Statistics"
 
-#: prefs.js:359
+#: prefs.js:358
 msgid "Uso actual de OpenCode Go"
 msgstr "Current OpenCode Go usage"
 
-#: prefs.js:360
+#: prefs.js:359
 msgid "Cuota en vivo desde la API"
 msgstr "Live quota from the API"
 
-#: prefs.js:429
+#: prefs.js:428
 msgid "Cuota en vivo"
 msgstr "Live quota"
 
-#: prefs.js:459
+#: prefs.js:458
 msgid "Actividad"
 msgstr "Activity"
 
-#: prefs.js:503
+#: prefs.js:502
 msgid "Año"
 msgstr "Year"
 
-#: prefs.js:503
+#: prefs.js:502
 msgid "Semana"
 msgstr "Week"
 
-#: prefs.js:524
+#: prefs.js:523
 msgid "Menos"
 msgstr "Less"
 
-#: prefs.js:527
+#: prefs.js:526
 msgid "Más"
 msgstr "More"
 
-#: prefs.js:540
+#: prefs.js:539
 msgid "días activos"
 msgstr "active days"
 
-#: prefs.js:540 prefs.js:600 prefs.js:615
+#: prefs.js:539 prefs.js:599 prefs.js:614
 msgid "pasos"
 msgstr "steps"
 
-#: prefs.js:545
+#: prefs.js:544
 msgid "Resúmenes"
 msgstr "Summaries"
 
-#: prefs.js:546
+#: prefs.js:545
 msgid "Hoy · 7 días · Este mes"
 msgstr "Today · 7 days · This month"
 
-#: prefs.js:549
+#: prefs.js:548
 msgid "Por modelo"
 msgstr "By model"
 
-#: prefs.js:549
+#: prefs.js:548
 msgid "Top 10 por coste"
 msgstr "Top 10 by cost"
 
-#: prefs.js:551
+#: prefs.js:550
 msgid "Estadísticas locales"
 msgstr "Local statistics"
 
-#: prefs.js:552
+#: prefs.js:551
 msgid "Datos de opencode v2 (opencode stats --json)"
 msgstr "Data from opencode v2 (opencode stats --json)"
 
-#: prefs.js:568
+#: prefs.js:567
 msgid "se reinicia en"
 msgstr "resets in"
 
-#: prefs.js:586
+#: prefs.js:585
 msgid "Racha actual"
 msgstr "Current streak"
 
-#: prefs.js:586
+#: prefs.js:585
 msgid "Racha más larga"
 msgstr "Longest streak"
 
-#: prefs.js:611
+#: prefs.js:610
 msgid "Sin datos"
 msgstr "No data"
 
-#: prefs.js:614
+#: prefs.js:613
 msgid "(sin modelo)"
 msgstr "(no model)"

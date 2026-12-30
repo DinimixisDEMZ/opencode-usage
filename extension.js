@@ -226,6 +226,10 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
 
   _makeHeader() {
     const header = new St.BoxLayout({style_class: 'ocu-header-row', x_expand: true});
+    header.add_child(new St.Label({
+      text: _('Uso de OpenCode'),
+      style_class: 'ocu-header',
+    }));
     header.add_child(this._makeIconButton(
       'web-browser-symbolic', _('Abrir consola de OpenCode'), () => {
         Main.panel.statusArea.dateMenu?.menu?.close();
@@ -235,11 +239,7 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
           console.warn('[opencode-usage] no se pudo abrir el navegador:', e.message);
         }
       }));
-    header.add_child(new St.Label({
-      text: _('Uso de OpenCode'),
-      style_class: 'ocu-header',
-      x_expand: true,
-    }));
+    header.add_child(new St.Bin({x_expand: true}));
     header.add_child(this._makeIconButton(
       'view-refresh-symbolic', _('Actualizar'), () => this.refresh()));
     header.add_child(this._makeIconButton(

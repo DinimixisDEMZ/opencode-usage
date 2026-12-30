@@ -1,0 +1,65 @@
+name: Comprobar y empaquetar
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Herramientas de GNOME
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gjs gir1.2-gtk-4.0 gir1.2-adw-1 \
+            libglib2.0-bin gettext zip
+
+      - name: Esquema y traducciones
+        run: |
+          make build-schemas
+          make translations
+          msgfmt --check -o /dev/null po/en.po
+
+      - name: Pruebas
+        run: make test
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Markdownlint
+        run: npx --yes markdownlint-cli2 "README.md"
+
+      - name: Empaquetar
+        run: make pack
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opencode-usage@dinimixis
+          path: opencode-usage@dinimixis.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: opencode-usage@dinimixis
+      - name: Adjuntar zip a la release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" opencode-usage@dinimixis.zip \
+            --generate-notes || \
+          gh release upload "$GITHUB_REF_NAME" opencode-usage@dinimixis.zip --clobber

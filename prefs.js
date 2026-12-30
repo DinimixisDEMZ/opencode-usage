@@ -30,21 +30,21 @@ const statSubtitle = ({cost, steps, tokens}) => {
   return parts.join('  ·  ');
 };
 
-/* Dos líneas: volumen de trabajo y volumen de tokens (incluida la caché,
-   que en Go explica la mayor parte de la lectura). */
+/* Volumen de trabajo y de tokens (incluida la caché, que en Go explica la
+   mayor parte de la lectura) en una sola línea. */
 const periodSubtitle = r => {
-  const head = [];
+  const parts = [];
   if (r.cost > 0)
-    head.push(`$${r.cost.toFixed(2)}`);
-  head.push(
+    parts.push(`$${r.cost.toFixed(2)}`);
+  parts.push(
     `${r.sessions} ${_('sesiones')}`,
     `${r.prompts} ${_('prompts')}`,
     `${r.steps} ${_('pasos')}`,
+    `${fmtTokens(r.tokens)} tokens`,
   );
-  const tail = [`${fmtTokens(r.tokens)} tokens`];
   if (r.cache > 0)
-    tail.push(`${fmtTokens(r.cache)} ${_('de caché')}`);
-  return `${head.join('  ·  ')}\n${tail.join('  ·  ')}`;
+    parts.push(`${fmtTokens(r.cache)} ${_('de caché')}`);
+  return parts.join('  ·  ');
 };
 
 export default class OpenCodeUsagePreferences extends ExtensionPreferences {

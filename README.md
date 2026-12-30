@@ -24,6 +24,24 @@ Mes $21.90 / $30.00          queda $8.10
 
 No añade ningún icono a la barra superior.
 
+## Capturas
+
+**Menú del reloj** — tres cuotas, cuenta atrás y restante en dólares:
+
+![Menú del reloj](docs/screenshots/clock-menu.png)
+
+**Estadísticas** — medidores de cuota y mapa de actividad:
+
+![Estadísticas](docs/screenshots/statistics-meters.png)
+
+**Resúmenes locales** — sesiones, prompts, pasos, tokens y caché:
+
+![Resúmenes](docs/screenshots/statistics-summaries.png)
+
+**General** — plan, modelo de referencia y carga de límites:
+
+![General](docs/screenshots/general.png)
+
 ## Cómo funciona
 
 La cuota y las estadísticas salen de las **interfaces oficiales de opencode
@@ -190,6 +208,7 @@ opencode-usage/
 ├── stylesheet.css
 ├── Makefile
 ├── icons/            # iconos simbólicos (GNOME Icon Development Kit, CC0)
+├── docs/screenshots/ # capturas usadas en este README (no van en el zip)
 ├── po/               # traducciones (.pot y .po; en.po)
 ├── locale/           # .mo compilados (generado por make)
 ├── tests/            # pruebas de funciones puras (gjs -m)

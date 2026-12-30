@@ -15,6 +15,7 @@ import GLib from 'gi://GLib';
 import Soup from 'gi://Soup?version=3.0';
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async', 'communicate_utf8_finish');
+Gio._promisify(Gio.File.prototype, 'load_contents_async', 'load_contents_finish');
 Gio._promisify(Soup.Session.prototype, 'send_and_read_async', 'send_and_read_finish');
 
 const USAGE_URL = 'https://opencode.ai/zen/go/v1/usage';
@@ -268,9 +269,10 @@ function activityMap(activity) {
 
 /* ------------------------------------------------- modelo de referencia -- */
 
-function readGoModelCache() {
+async function readGoModelCache() {
   try {
-    const [, contents] = Gio.File.new_for_path(GO_MODEL_CACHE()).load_contents(null);
+    const [contents] = await Gio.File.new_for_path(GO_MODEL_CACHE())
+      .load_contents_async(null);
     const c = JSON.parse(new TextDecoder().decode(contents));
     if (c?.model && c.updatedAt && Date.now() - Date.parse(c.updatedAt) < GO_MODEL_TTL_MS)
       return c.model;
@@ -294,7 +296,7 @@ function writeGoModelCache(model) {
 /* El modelo Go más usado del mes. Se cachea porque el menú del reloj lo pide
    al abrirse y no puede esperar a `opencode stats`. */
 async function mostUsedGoModel() {
-  const cached = readGoModelCache();
+  const cached = await readGoModelCache();
   if (cached)
     return cached;
   const pick = list => {
@@ -388,9 +390,10 @@ function matchModel(models, id) {
     ?? null;
 }
 
-function loadModelLimits(plan = null) {
+async function loadModelLimits(plan = null) {
   try {
-    const [, contents] = Gio.File.new_for_path(MODELS_CACHE()).load_contents(null);
+    const [contents] = await Gio.File.new_for_path(MODELS_CACHE())
+      .load_contents_async(null);
     const data = JSON.parse(new TextDecoder().decode(contents));
     if (plan && (data.plan ?? 'go') !== plan)
       return null;

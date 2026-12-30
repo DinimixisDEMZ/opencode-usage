@@ -124,6 +124,7 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     this._usage = null;
     this._usageError = null;
     this._localStats = null;
+    this._quotaCache = null;
     this._refreshToken = 0;
     this._session = new Soup.Session({timeout: 15});
     this._session.set_user_agent(USER_AGENT);
@@ -148,7 +149,13 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
 
   async refresh() {
     const token = ++this._refreshToken;
-    const stats = await this._loadContext();
+    const [stats, quotaCache] = await Promise.all([
+      this._loadContext(),
+      loadModelLimits(this._settings.get_string('plan')).catch(() => null),
+    ]);
+    if (token !== this._refreshToken)
+      return;
+    this._quotaCache = quotaCache;
     let usage = null;
     let usageError = null;
     if (this._settings.get_boolean('show-go')) {
@@ -304,9 +311,8 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     const monthly = this._usage?.monthly;
     if (!monthly)
       return null;
-    const cache = loadModelLimits(this._settings.get_string('plan'));
     const ref = this._settings.get_string('reference-model') || this._localStats?.goModel || '';
-    const hit = cache ? matchModel(cache.models, ref) : null;
+    const hit = this._quotaCache ? matchModel(this._quotaCache.models, ref) : null;
     const limit = hit?.limit ?? this._settings.get_double('quota-monthly');
     if (!limit)
       return null;

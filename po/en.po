@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenCode Usage\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 10:25-0400\n"
+"POT-Creation-Date: 2026-12-30 10:46-0400\n"
 "PO-Revision-Date: 2026-10-17 17:20-0400\n"
 "Last-Translator: dinimixis\n"
 "Language-Team: English\n"
@@ -11,15 +11,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension.js:16 prefs.js:396
+#: extension.js:16 prefs.js:399
 msgid "5 horas"
 msgstr "5 hours"
 
-#: extension.js:18 prefs.js:397
+#: extension.js:18 prefs.js:400
 msgid "Semanal"
 msgstr "Weekly"
 
-#: extension.js:20 prefs.js:398
+#: extension.js:20 prefs.js:401
 msgid "Mensual"
 msgstr "Monthly"
 
@@ -43,35 +43,35 @@ msgstr "h"
 msgid "m"
 msgstr "m"
 
-#: extension.js:222
+#: extension.js:229
 msgid "Uso de OpenCode"
 msgstr "OpenCode Usage"
 
-#: extension.js:227 prefs.js:144 prefs.js:234 prefs.js:366
+#: extension.js:234 prefs.js:144 prefs.js:234 prefs.js:366
 msgid "Actualizar"
 msgstr "Refresh"
 
-#: extension.js:229
+#: extension.js:236
 msgid "Preferencias"
 msgstr "Preferences"
 
-#: extension.js:245
+#: extension.js:252
 msgid "OpenCode Go desactivado en Preferencias."
 msgstr "OpenCode Go disabled in Preferences."
 
-#: extension.js:252
+#: extension.js:259
 msgid "sin datos"
 msgstr "no data"
 
-#: extension.js:255 prefs.js:606 prefs.js:622
+#: extension.js:262 prefs.js:609 prefs.js:625
 msgid "No disponible"
 msgstr "Not available"
 
-#: extension.js:330 prefs.js:535
+#: extension.js:336 prefs.js:538
 msgid "Mes"
 msgstr "Monthly"
 
-#: extension.js:336 prefs.js:472 prefs.js:474
+#: extension.js:342 prefs.js:475 prefs.js:477
 msgid "queda"
 msgstr "Remaining"
 
@@ -87,7 +87,7 @@ msgstr "7 days"
 msgid "Este mes"
 msgstr "This month"
 
-#: prefs.js:29 prefs.js:42 prefs.js:572
+#: prefs.js:29 prefs.js:42 prefs.js:575
 msgid "pasos"
 msgstr "steps"
 
@@ -149,15 +149,15 @@ msgstr "Press \"Refresh\" to load models and quotas from the public console."
 msgid "modelos cargados"
 msgstr "models loaded"
 
-#: prefs.js:120
+#: prefs.js:121
 msgid "Automático (modelo más usado)"
 msgstr "Automatic (most-used model)"
 
-#: prefs.js:122 prefs.js:269
+#: prefs.js:123 prefs.js:269
 msgid "Gratis"
 msgstr "Free"
 
-#: prefs.js:122 prefs.js:270
+#: prefs.js:123 prefs.js:270
 msgid "sin límite"
 msgstr "unlimited"
 
@@ -289,86 +289,86 @@ msgstr "Data collection: per privacy settings"
 msgid "Usar como modelo de referencia"
 msgstr "Use as reference model"
 
-#: prefs.js:385
+#: prefs.js:388
 msgid "Estadísticas"
 msgstr "Statistics"
 
-#: prefs.js:391
+#: prefs.js:394
 msgid "Uso actual de OpenCode Go"
 msgstr "Current OpenCode Go usage"
 
-#: prefs.js:392
+#: prefs.js:395
 msgid "Cuota en vivo desde la API"
 msgstr "Live quota from the API"
 
-#: prefs.js:461
+#: prefs.js:464
 msgid "Cuota en vivo"
 msgstr "Live quota"
 
-#: prefs.js:491
+#: prefs.js:494
 msgid "Actividad"
 msgstr "Activity"
 
-#: prefs.js:535
+#: prefs.js:538
 msgid "Año"
 msgstr "Year"
 
-#: prefs.js:535
+#: prefs.js:538
 msgid "Semana"
 msgstr "Week"
 
-#: prefs.js:556
+#: prefs.js:559
 msgid "Menos"
 msgstr "Less"
 
-#: prefs.js:559
+#: prefs.js:562
 msgid "Más"
 msgstr "More"
 
-#: prefs.js:572
+#: prefs.js:575
 msgid "días activos"
 msgstr "active days"
 
-#: prefs.js:577
+#: prefs.js:580
 msgid "Resúmenes"
 msgstr "Summaries"
 
-#: prefs.js:578
+#: prefs.js:581
 msgid "Hoy · 7 días · Este mes"
 msgstr "Today · 7 days · This month"
 
-#: prefs.js:581
+#: prefs.js:584
 msgid "Por modelo"
 msgstr "By model"
 
-#: prefs.js:581
+#: prefs.js:584
 msgid "Top 10 por coste"
 msgstr "Top 10 by cost"
 
-#: prefs.js:583
+#: prefs.js:586
 msgid "Estadísticas locales"
 msgstr "Local statistics"
 
-#: prefs.js:584
+#: prefs.js:587
 msgid "Datos de opencode v2 (opencode stats --json)"
 msgstr "Data from opencode v2 (opencode stats --json)"
 
-#: prefs.js:600
+#: prefs.js:603
 msgid "se reinicia en"
 msgstr "resets in"
 
-#: prefs.js:618
+#: prefs.js:621
 msgid "Racha actual"
 msgstr "Current streak"
 
-#: prefs.js:618
+#: prefs.js:621
 msgid "Racha más larga"
 msgstr "Longest streak"
 
-#: prefs.js:643
+#: prefs.js:646
 msgid "Sin datos"
 msgstr "No data"
 
-#: prefs.js:646
+#: prefs.js:649
 msgid "(sin modelo)"
 msgstr "(no model)"

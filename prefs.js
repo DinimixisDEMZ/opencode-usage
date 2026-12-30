@@ -111,10 +111,11 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       : `${n} ${_('modelos cargados')}${when ? ' · ' + when.slice(0, 10) : ''} · 5h 20% · semanal 50% · mensual 100%.`;
 
     let syncingModel = false;
-    const rebuildModelList = () => {
+    let currentModels = [];
+    const rebuildModelList = async () => {
       syncingModel = true;
-      const cache = loadModelLimits(settings.get_string('plan'));
-      const models = cache?.models ?? [];
+      const cache = await loadModelLimits(settings.get_string('plan'));
+      const models = currentModels = cache?.models ?? [];
       const current = settings.get_string('reference-model');
       const list = new Gtk.StringList();
       list.append(_('Automático (modelo más usado)'));
@@ -131,10 +132,9 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     rowModel.connect('notify::selected', () => {
       if (syncingModel)
         return;
-      const models = loadModelLimits(settings.get_string('plan'))?.models ?? [];
       const sel = rowModel.get_selected();
       settings.set_string('reference-model',
-        sel === 0 ? '' : (models[sel - 1]?.model ?? ''));
+        sel === 0 ? '' : (currentModels[sel - 1]?.model ?? ''));
     });
 
     const rowRefresh = new Adw.ActionRow({
@@ -148,7 +148,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       try {
         saveModelLimits(await fetchModelLimits(settings.get_string('plan')),
           settings.get_string('plan'));
-        rebuildModelList();
+        await rebuildModelList();
       } catch (e) {
         rowRefresh.set_subtitle(_('Error') + ': ' + e.message);
       } finally {
@@ -239,7 +239,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     page.add(group);
     page.add(listGroup);
 
-    let models = loadModelLimits(settings.get_string('plan'))?.models ?? [];
+    let models = [];
     let rows = [];
     const useButtons = new Map();
 
@@ -373,9 +373,12 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     settings.connect('changed::reference-model',
       () => setCurrent(settings.get_string('reference-model')));
     rowSort.connect('notify::selected', render);
-    render();
-    if (models.length === 0)
-      refresh();
+    (async () => {
+      models = (await loadModelLimits(settings.get_string('plan')))?.models ?? [];
+      render();
+      if (models.length === 0)
+        refresh();
+    })();
 
     return page;
   }
@@ -445,7 +448,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     let effLabel = '';
 
     const resolveQuota = async () => {
-      const cache = loadModelLimits(settings.get_string('plan'));
+      const cache = await loadModelLimits(settings.get_string('plan'));
       let refId = settings.get_string('reference-model');
       if (!refId)
         refId = await mostUsedGoModel();

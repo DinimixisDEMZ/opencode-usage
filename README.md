@@ -30,7 +30,6 @@ extensión no lee archivos internos ni duplica su lógica de autenticación:
 | Dato | Interfaz |
 | --- | --- |
 | Credenciales | `opencode auth export` (token OAuth de Console y/o API key) |
-| Versión | `opencode --version` |
 | Estadísticas locales | `opencode stats --json` |
 | Rangos exactos | `opencode api experimental.session.stats` |
 | Límites y ofertas | consola pública de Go |
@@ -39,10 +38,9 @@ extensión no lee archivos internos ni duplica su lógica de autenticación:
 - La **cuota** se consulta con `GET https://opencode.ai/zen/go/v1/usage`
   usando el token OAuth de Console que ya usa el CLI (con la API key de Go
   como respaldo). **No copia ni guarda** el token en dconf.
-- Headers obligatorios: `User-Agent` del CLI (`opencode/latest/<versión>/cli`,
-  detectado con `opencode --version`; ajustable/desactivable en *Avanzado*) y
-  `x-opencode-client: cli`. Cloudflare rechaza User-Agents genéricos con el
-  error 1010.
+- Header `User-Agent` fijo (`opencode-usage/1.0`), que identifica a la
+  extensión, y `x-opencode-client: cli`. Cloudflare rechaza User-Agents
+  genéricos de librerías con el error 1010.
 - Si el servidor responde con error, se muestra su mensaje real (p. ej.
   `api_key_expired: …`) en lugar de un texto genérico.
 - Refresca al abrir el menú de fecha (y con el icono de refrescar de la
@@ -203,7 +201,6 @@ Iconos de las pestañas y listas de Preferencias:
 | Pestaña General | `ocu-settings-symbolic` | IDK (`cogged-wheel`) |
 | Pestaña Estadísticas | `ocu-graph-symbolic` | IDK (`graph`) |
 | Pestaña Ofertas | `starred-symbolic` | Tema (Adwaita) |
-| Pestaña Avanzado | `ocu-sliders-symbolic` | IDK (`sliders`) |
 | Por modelo | `ocu-brain-symbolic` | IDK (`brain-augmented`) |
 | Resúmenes | `document-open-recent-symbolic` | Tema (Adwaita) |
 

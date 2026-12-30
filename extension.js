@@ -6,7 +6,7 @@ import Soup from 'gi://Soup?version=3.0';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
-import {loadModelLimits, matchModel, cliVersion, mostUsedGoModel, formatUserAgent, fetchUsage} from './data.js';
+import {USER_AGENT, loadModelLimits, matchModel, mostUsedGoModel, fetchUsage} from './data.js';
 
 const METRICS_KEYS = ['rolling', 'weekly', 'monthly'];
 
@@ -111,7 +111,7 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     this._localStats = null;
     this._refreshToken = 0;
     this._session = new Soup.Session({timeout: 15});
-    this._session.set_user_agent(this._settings.get_string('user-agent'));
+    this._session.set_user_agent(USER_AGENT);
 
     this._contentBox = new St.BoxLayout({
       orientation: Clutter.Orientation.VERTICAL,
@@ -122,34 +122,22 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     this.x_expand = true;
 
     this._settings.connect('changed::show-go', () => this._refresh());
-    this._settings.connect('changed::user-agent', () => this._refresh());
-    this._settings.connect('changed::detect-version', () => this._refresh());
   }
 
-  /* Versión del CLI y modelo Go más usado: los aporta opencode v2. */
+  /* Modelo Go más usado: lo aporta opencode v2. */
   async _loadContext() {
-    const [version, goModel] = await Promise.all([
-      cliVersion().catch(() => null),
-      mostUsedGoModel().catch(() => null),
-    ]);
-    return {version, goModel};
-  }
-
-  _userAgent(version) {
-    if (this._settings.get_boolean('detect-version') && version)
-      return formatUserAgent(version);
-    return this._settings.get_string('user-agent');
+    const goModel = await mostUsedGoModel().catch(() => null);
+    return {goModel};
   }
 
   async refresh() {
     const token = ++this._refreshToken;
     const stats = await this._loadContext();
-    this._session.set_user_agent(this._userAgent(stats?.version));
     let usage = null;
     let usageError = null;
     if (this._settings.get_boolean('show-go')) {
       try {
-        usage = await fetchUsage(this._settings, {session: this._session});
+        usage = await fetchUsage({session: this._session});
       } catch (e) {
         usageError = String(e.message ?? e);
       }

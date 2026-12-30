@@ -18,7 +18,6 @@ Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async', 'communicate_
 Gio._promisify(Soup.Session.prototype, 'send_and_read_async', 'send_and_read_finish');
 
 const USAGE_URL = 'https://opencode.ai/zen/go/v1/usage';
-const UA_CHANNEL = 'latest';
 const UA_CLIENT = 'cli';
 
 const CLI_TIMEOUT_MS = 25000;
@@ -91,36 +90,10 @@ async function runCliJson(args, timeoutMs) {
   }
 }
 
-/* ------------------------------------------------------------ versión/UA -- */
+/* ---------------------------------------------------------------- UA -- */
 
-let _versionMemo = null;
-
-async function cliVersion() {
-  if (_versionMemo)
-    return _versionMemo;
-  try {
-    const out = await runCli(['--version'], CLI_SHORT_TIMEOUT_MS);
-    const m = out.match(/v?(\d+\.\d+(?:\.\d+)?)/);
-    if (m)
-      _versionMemo = m[1];
-  } catch (_e) {
-    /* sin versión: se usa el User-Agent de respaldo */
-  }
-  return _versionMemo;
-}
-
-function formatUserAgent(version) {
-  return `opencode/${UA_CHANNEL}/${version}/${UA_CLIENT}`;
-}
-
-async function resolveUserAgent(settings) {
-  if (settings.get_boolean('detect-version')) {
-    const v = await cliVersion();
-    if (v)
-      return formatUserAgent(v);
-  }
-  return settings.get_string('user-agent');
-}
+/* Identidad fija de la extensión: no es una preferencia del usuario. */
+const USER_AGENT = 'opencode-usage/1.0';
 
 /* ---------------------------------------------------------- credenciales -- */
 
@@ -176,14 +149,14 @@ async function requestUsage(bearer, {orgID, session}) {
 }
 
 /* `session` es opcional: el menú del reloj pasa la suya para poder abortarla. */
-async function fetchUsage(settings, {session} = {}) {
+async function fetchUsage({session} = {}) {
   const creds = await usageCredentials();
   if (creds.length === 0)
     throw new Error('sin credenciales de OpenCode (¿opencode auth login?)');
 
   const soup = session ?? new Soup.Session({timeout: 15});
   if (!session)
-    soup.set_user_agent(await resolveUserAgent(settings));
+    soup.set_user_agent(USER_AGENT);
 
   let firstError = null;
   for (const c of creds) {
@@ -495,9 +468,9 @@ function enrichModels(models, {meta = {}, retention = {}} = {}) {
   });
 }
 
-async function fetchModelMetadata(settings) {
+async function fetchModelMetadata() {
   const session = new Soup.Session({timeout: 45});
-  session.set_user_agent(await resolveUserAgent(settings));
+  session.set_user_agent(USER_AGENT);
 
   const [meta, retention] = await Promise.all([
     (async () => {
@@ -525,9 +498,9 @@ async function fetchModelMetadata(settings) {
   return {meta, retention};
 }
 
-async function fetchModelLimits(settings) {
+async function fetchModelLimits() {
   const session = new Soup.Session({timeout: 20});
-  session.set_user_agent(await resolveUserAgent(settings));
+  session.set_user_agent(USER_AGENT);
 
   let models = [];
   // 1) Consola pública: límites y peticiones estimadas (fuente actual).
@@ -562,11 +535,11 @@ async function fetchModelLimits(settings) {
       throw lastError ?? new Error('no se pudieron parsear los modelos de la documentación');
   }
 
-  const extra = await fetchModelMetadata(settings);
+  const extra = await fetchModelMetadata();
   return enrichModels(models, extra);
 }
 
-export {cliVersion, formatUserAgent, resolveUserAgent, usageCredentials, fetchUsage,
+export {USER_AGENT, usageCredentials, fetchUsage,
   statsAll, periodStats, topModels, activityMap, mostUsedGoModel,
   parseModelLimits, parseGoConsole, parseModelsDev, parseRetention, enrichModels,
   normalizeModel, matchModel, loadModelLimits, saveModelLimits,

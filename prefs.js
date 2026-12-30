@@ -49,7 +49,6 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     window.add(offersPage);
     window.add(statsPage);
     window.add(this._buildGeneralPage(settings, window, offersPage));
-    window.add(this._buildAdvancedPage(settings));
   }
 
 
@@ -120,7 +119,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       btnRefresh.set_sensitive(false);
       btnRefresh.set_label('…');
       try {
-        saveModelLimits(await fetchModelLimits(settings));
+        saveModelLimits(await fetchModelLimits());
         rebuildModelList();
       } catch (e) {
         rowRefresh.set_subtitle(_('Error') + ': ' + e.message);
@@ -292,7 +291,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       btnRefresh.set_sensitive(false);
       btnRefresh.set_label('…');
       try {
-        models = await fetchModelLimits(settings);
+        models = await fetchModelLimits();
         saveModelLimits(models);
         render();
       } catch (e) {
@@ -309,41 +308,6 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     if (models.length === 0)
       refresh();
 
-    return page;
-  }
-
-  _buildAdvancedPage(settings) {
-    const page = new Adw.PreferencesPage({
-      title: _('Avanzado'),
-      icon_name: 'ocu-sliders-symbolic',
-    });
-    const groupAdv = new Adw.PreferencesGroup({
-      title: _('Red'),
-      description: _('Cloudflare bloquea User-Agents genéricos; hay que imitar el del CLI de opencode.'),
-    });
-
-    const rowDetect = new Adw.ActionRow({
-      title: _('Detectar versión de OpenCode'),
-      subtitle: _('Usa el User-Agent del CLI v2 (opencode/canal/versión/cli) instalado'),
-    });
-    const swDetect = new Gtk.Switch({
-      active: settings.get_boolean('detect-version'),
-      valign: Gtk.Align.CENTER,
-    });
-    settings.bind('detect-version', swDetect, 'active', 0);
-    rowDetect.add_suffix(swDetect);
-    groupAdv.add(rowDetect);
-
-    const rowUa = new Adw.EntryRow({title: _('User-Agent (respaldo)')});
-    rowUa.set_text(settings.get_string('user-agent'));
-    rowUa.connect('notify::text', () => settings.set_string('user-agent', rowUa.text));
-    rowUa.set_sensitive(!settings.get_boolean('detect-version'));
-    settings.connect('changed::detect-version', () => {
-      rowUa.set_sensitive(!settings.get_boolean('detect-version'));
-    });
-    groupAdv.add(rowUa);
-
-    page.add(groupAdv);
     return page;
   }
 
@@ -557,7 +521,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     /* --- Carga asíncrona --- */
     (async () => {
       try {
-        const usage = await fetchUsage(settings);
+        const usage = await fetchUsage();
         for (const [key] of METRIC_INFO) {
           const m = usage[key];
           if (!m) continue;

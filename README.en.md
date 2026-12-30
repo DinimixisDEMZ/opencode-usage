@@ -2,7 +2,7 @@
 
 [Español](README.md) | English
 
-![Integral][badge-integral]
+[![Integral][badge-integral]][food-badges]
 
 **AIxHuman Mixed** · decision: human · implementation: assisted
 Tools: DeepSeek 1214 Flash + Tencent Hy4.1 Flash · served by a human.
@@ -261,3 +261,5 @@ yellow, red) and details in each row's tooltip.
 
 In the clock panel (Shell), system theme icons are used, since GNOME Shell does
 not expose an icon theme search path to extensions.
+
+[food-badges]: https://github.com/DinimixisDEMZ/ai-food-badges

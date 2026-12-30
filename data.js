@@ -202,9 +202,11 @@ function normalizeStats(s) {
   const t = s.tokens ?? {};
   return {
     sessions: Number(s.sessions ?? 0),
+    prompts: Number(s.prompts ?? 0),
     steps: Number(s.steps ?? 0),
     cost: Number(s.cost ?? 0),
     tokens: Number(t.input ?? 0) + Number(t.output ?? 0),
+    cache: Number(t.cache?.read ?? 0),
     activeDays: s.activeDays ?? null,
     streak: s.streak ?? null,
     models: s.models ?? null,
@@ -243,7 +245,8 @@ async function periodStats() {
     ['Este mes', month],
   ];
   return rows.map(([periodo, s]) => ({periodo, ...(normalizeStats(s) ?? {
-    sessions: 0, steps: 0, cost: 0, tokens: 0, activeDays: null, streak: null, models: null, activity: null,
+    sessions: 0, prompts: 0, steps: 0, cost: 0, tokens: 0, cache: 0,
+    activeDays: null, streak: null, models: null, activity: null,
   })}));
 }
 

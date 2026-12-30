@@ -30,6 +30,23 @@ const statSubtitle = ({cost, steps, tokens}) => {
   return parts.join('  ·  ');
 };
 
+/* Dos líneas: volumen de trabajo y volumen de tokens (incluida la caché,
+   que en Go explica la mayor parte de la lectura). */
+const periodSubtitle = r => {
+  const head = [];
+  if (r.cost > 0)
+    head.push(`$${r.cost.toFixed(2)}`);
+  head.push(
+    `${r.sessions} ${_('sesiones')}`,
+    `${r.prompts} ${_('prompts')}`,
+    `${r.steps} ${_('pasos')}`,
+  );
+  const tail = [`${fmtTokens(r.tokens)} tokens`];
+  if (r.cache > 0)
+    tail.push(`${fmtTokens(r.cache)} ${_('de caché')}`);
+  return `${head.join('  ·  ')}\n${tail.join('  ·  ')}`;
+};
+
 export default class OpenCodeUsagePreferences extends ExtensionPreferences {
   fillPreferencesWindow(window) {
     this.initTranslations();
@@ -570,7 +587,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
           folderPeriods.add_row(makeStatRow({
             icon: 'document-open-recent-symbolic',
             title: periodName(r.periodo),
-            subtitle: statSubtitle(r),
+            subtitle: periodSubtitle(r),
             barFraction: r.steps / maxSteps,
           }));
         }

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenCode Usage\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 08:32-0400\n"
+"POT-Creation-Date: 2026-12-30 09:39-0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,15 +17,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension.js:16 prefs.js:358
+#: extension.js:16 prefs.js:380
 msgid "5 horas"
 msgstr ""
 
-#: extension.js:18 prefs.js:359
+#: extension.js:18 prefs.js:381
 msgid "Semanal"
 msgstr ""
 
-#: extension.js:20 prefs.js:360
+#: extension.js:20 prefs.js:382
 msgid "Mensual"
 msgstr ""
 
@@ -49,35 +49,35 @@ msgstr ""
 msgid "m"
 msgstr ""
 
-#: extension.js:206
+#: extension.js:207
 msgid "Uso de OpenCode"
 msgstr ""
 
-#: extension.js:211 prefs.js:144 prefs.js:213 prefs.js:331
+#: extension.js:212 prefs.js:144 prefs.js:234 prefs.js:352
 msgid "Actualizar"
 msgstr ""
 
-#: extension.js:213
+#: extension.js:214
 msgid "Preferencias"
 msgstr ""
 
-#: extension.js:229
+#: extension.js:230
 msgid "OpenCode Go desactivado en Preferencias."
 msgstr ""
 
-#: extension.js:236
+#: extension.js:237
 msgid "sin datos"
 msgstr ""
 
-#: extension.js:239 prefs.js:568 prefs.js:584
+#: extension.js:240 prefs.js:590 prefs.js:606
 msgid "No disponible"
 msgstr ""
 
-#: extension.js:314 prefs.js:497
+#: extension.js:315 prefs.js:519
 msgid "Mes"
 msgstr ""
 
-#: extension.js:320 prefs.js:434 prefs.js:436
+#: extension.js:321 prefs.js:456 prefs.js:458
 msgid "queda"
 msgstr ""
 
@@ -93,7 +93,7 @@ msgstr ""
 msgid "Este mes"
 msgstr ""
 
-#: prefs.js:29 prefs.js:42 prefs.js:534
+#: prefs.js:29 prefs.js:42 prefs.js:556
 msgid "pasos"
 msgstr ""
 
@@ -114,7 +114,7 @@ msgid "General"
 msgstr ""
 
 #: prefs.js:87
-msgid "Planes mostrados"
+msgid "Menú del reloj"
 msgstr ""
 
 #: prefs.js:96
@@ -157,11 +157,11 @@ msgstr ""
 msgid "Automático (modelo más usado)"
 msgstr ""
 
-#: prefs.js:122 prefs.js:237
+#: prefs.js:122 prefs.js:258
 msgid "Gratis"
 msgstr ""
 
-#: prefs.js:122 prefs.js:238
+#: prefs.js:122 prefs.js:259
 msgid "sin límite"
 msgstr ""
 
@@ -169,190 +169,210 @@ msgstr ""
 msgid "Modelos y cuotas"
 msgstr ""
 
-#: prefs.js:142 prefs.js:211
+#: prefs.js:142 prefs.js:232
 msgid "Desde la consola pública de Go"
 msgstr ""
 
-#: prefs.js:152 prefs.js:329
+#: prefs.js:153 prefs.js:350
 msgid "Error"
 msgstr ""
 
-#: prefs.js:161
+#: prefs.js:162
 msgid "Ofertas y recomendación"
 msgstr ""
 
-#: prefs.js:162
+#: prefs.js:163
 msgid "Modelos ordenados por consumo"
 msgstr ""
 
-#: prefs.js:164
+#: prefs.js:165
 msgid "Ver"
 msgstr ""
 
-#: prefs.js:169
+#: prefs.js:170
 msgid "Cuota mensual de respaldo (US$)"
 msgstr ""
 
-#: prefs.js:170
+#: prefs.js:171
 msgid "Se usa si no hay modelos cargados"
 msgstr ""
 
-#: prefs.js:193
+#: prefs.js:182
+msgid "Go"
+msgstr ""
+
+#: prefs.js:182
+msgid "Go Plus"
+msgstr ""
+
+#: prefs.js:182
+msgid "Go Teams"
+msgstr ""
+
+#: prefs.js:184
+msgid "Plan de OpenCode Go"
+msgstr ""
+
+#: prefs.js:185
+msgid "Elige la columna de límites de la consola"
+msgstr ""
+
+#: prefs.js:214
 msgid "Ofertas"
 msgstr ""
 
-#: prefs.js:198
+#: prefs.js:219
 msgid "Modelos y ofertas"
 msgstr ""
 
-#: prefs.js:201
+#: prefs.js:222
 msgid "Ordenar por"
 msgstr ""
 
-#: prefs.js:203
+#: prefs.js:224
 msgid "Menos consumo"
 msgstr ""
 
-#: prefs.js:204
+#: prefs.js:225
 msgid "Mayor allowance"
 msgstr ""
 
-#: prefs.js:210
+#: prefs.js:231
 msgid "Actualizar ofertas"
 msgstr ""
 
-#: prefs.js:237
+#: prefs.js:258
 msgid "pet./5 h"
 msgstr ""
 
-#: prefs.js:238
+#: prefs.js:259
 msgid "límite"
 msgstr ""
 
-#: prefs.js:241
+#: prefs.js:262
 msgid "contexto"
 msgstr ""
 
-#: prefs.js:243 prefs.js:258
+#: prefs.js:264 prefs.js:279
 msgid "retención"
 msgstr ""
 
-#: prefs.js:250
+#: prefs.js:271
 msgid "Licencia especial (Contributor: comparte datos para entrenar)"
 msgstr ""
 
-#: prefs.js:252
+#: prefs.js:273
 msgid "Pesos abiertos (open weights)"
 msgstr ""
 
-#: prefs.js:254
+#: prefs.js:275
 msgid "Cerrado (propietario)"
 msgstr ""
 
-#: prefs.js:260
+#: prefs.js:281
 msgid "Recopila datos para entrenar: Sí"
 msgstr ""
 
-#: prefs.js:264
+#: prefs.js:285
 msgid "No recopila para entrenar (por defecto)"
 msgstr ""
 
-#: prefs.js:267
+#: prefs.js:288
 msgid "Recopilación de datos: según la configuración de privacidad"
 msgstr ""
 
-#: prefs.js:305
+#: prefs.js:326
 msgid "En uso"
 msgstr ""
 
-#: prefs.js:305
+#: prefs.js:326
 msgid "Usar"
 msgstr ""
 
-#: prefs.js:307
+#: prefs.js:328
 msgid "Usar como modelo de referencia"
 msgstr ""
 
-#: prefs.js:347
+#: prefs.js:369
 msgid "Estadísticas"
 msgstr ""
 
-#: prefs.js:353
+#: prefs.js:375
 msgid "Uso actual de OpenCode Go"
 msgstr ""
 
-#: prefs.js:354
+#: prefs.js:376
 msgid "Cuota en vivo desde la API"
 msgstr ""
 
-#: prefs.js:423
+#: prefs.js:445
 msgid "Cuota en vivo"
 msgstr ""
 
-#: prefs.js:453
+#: prefs.js:475
 msgid "Actividad"
 msgstr ""
 
-#: prefs.js:497
+#: prefs.js:519
 msgid "Año"
 msgstr ""
 
-#: prefs.js:497
+#: prefs.js:519
 msgid "Semana"
 msgstr ""
 
-#: prefs.js:518
+#: prefs.js:540
 msgid "Menos"
 msgstr ""
 
-#: prefs.js:521
+#: prefs.js:543
 msgid "Más"
 msgstr ""
 
-#: prefs.js:534
+#: prefs.js:556
 msgid "días activos"
 msgstr ""
 
-#: prefs.js:539
+#: prefs.js:561
 msgid "Resúmenes"
 msgstr ""
 
-#: prefs.js:540
+#: prefs.js:562
 msgid "Hoy · 7 días · Este mes"
 msgstr ""
 
-#: prefs.js:543
+#: prefs.js:565
 msgid "Por modelo"
 msgstr ""
 
-#: prefs.js:543
+#: prefs.js:565
 msgid "Top 10 por coste"
 msgstr ""
 
-#: prefs.js:545
+#: prefs.js:567
 msgid "Estadísticas locales"
 msgstr ""
 
-#: prefs.js:546
+#: prefs.js:568
 msgid "Datos de opencode v2 (opencode stats --json)"
 msgstr ""
 
-#: prefs.js:562
+#: prefs.js:584
 msgid "se reinicia en"
 msgstr ""
 
-#: prefs.js:580
+#: prefs.js:602
 msgid "Racha actual"
 msgstr ""
 
-#: prefs.js:580
+#: prefs.js:602
 msgid "Racha más larga"
 msgstr ""
 
-#: prefs.js:605
+#: prefs.js:627
 msgid "Sin datos"
 msgstr ""
 
-#: prefs.js:608
+#: prefs.js:630
 msgid "(sin modelo)"
 msgstr ""

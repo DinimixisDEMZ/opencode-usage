@@ -101,6 +101,16 @@ eq(offers.find(m => m.id === 'hy4-flash')?.limit, 100, 'consola: límite Hy4 fla
 eq(offers.find(m => m.id === 'beam-contributor')?.free, true, 'consola: Beam gratis');
 eq(matchModel(offers, 'hy4-flash')?.model, 'Hy4 flash', 'consola: match por id');
 
+const offersPlus = parseGoConsole(SAMPLE_CONSOLE, 'go-plus');
+eq(offersPlus.find(m => m.id === 'glm-5.3')?.requests5h, 5280, 'consola: Plus peticiones');
+eq(offersPlus.find(m => m.id === 'glm-5.3')?.limit, 400, 'consola: Plus límite');
+eq(offersPlus.find(m => m.id === 'hy4-flash')?.limit, 200, 'consola: Plus Hy4 límite');
+eq(offersPlus.find(m => m.id === 'beam-contributor')?.free, true, 'consola: Plus Beam gratis');
+
+const offersTeams = parseGoConsole(SAMPLE_CONSOLE, 'go-teams');
+eq(offersTeams.find(m => m.id === 'glm-5.3')?.limit, 205, 'consola: Teams +$5');
+eq(offersTeams.find(m => m.id === 'hy4-flash')?.requests5h, 60700, 'consola: Teams peticiones Go');
+
 /* --- metadatos: models.dev + retención --- */
 const md = parseModelsDev({
   'opencode-go': {models: {

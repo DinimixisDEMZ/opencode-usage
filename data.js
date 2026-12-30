@@ -354,20 +354,24 @@ function decodeEntities(s) {
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 }
 
-function parseGoConsole(html) {
+function parseGoConsole(html, plan = 'go') {
   const out = [];
   const rows = html.matchAll(/<tr\b[^>]*data-model="([^"]+)"[^>]*>([\s\S]*?)<\/tr>/g);
+  const column = plan === 'go-plus' ? 'Go Plus' : 'Go';
   for (const [, id, body] of rows) {
     const title = body.match(/title="([^"]+)"/);
     const name = decodeEntities(title ? title[1] : id);
     const text = decodeEntities(body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
 
-    const reqM = text.match(/Go:\s*([\d,]+|∞)/);
-    const limM = text.match(/Go:\s*\$([\d,]+(?:\.\d+)?)/);
-    const unlimited = /Go:\s*∞/.test(text);
+    const reqM = text.match(new RegExp(`${column}:\\s*([\\d,]+|∞)`));
+    const limM = text.match(new RegExp(`${column}:\\s*\\$([\\d,]+(?:\\.\\d+)?)`));
+    const unlimited = new RegExp(`${column}:\\s*∞`).test(text);
     const requests5h = reqM && reqM[1] !== '∞'
       ? Number(reqM[1].replace(/,/g, '')) : null;
-    const limit = limM ? Number(limM[1].replace(/,/g, '')) : null;
+    let limit = limM ? Number(limM[1].replace(/,/g, '')) : null;
+    /* Go Teams no tiene columna propia: $5 más por modelo sobre Go. */
+    if (plan === 'go-teams' && limit != null)
+      limit += 5;
     out.push({id, model: name, limit, requests5h, free: !limit && unlimited});
   }
   return out;
@@ -384,19 +388,22 @@ function matchModel(models, id) {
     ?? null;
 }
 
-function loadModelLimits() {
+function loadModelLimits(plan = null) {
   try {
     const [, contents] = Gio.File.new_for_path(MODELS_CACHE()).load_contents(null);
-    return JSON.parse(new TextDecoder().decode(contents));
+    const data = JSON.parse(new TextDecoder().decode(contents));
+    if (plan && (data.plan ?? 'go') !== plan)
+      return null;
+    return data;
   } catch (_e) {
     return null;
   }
 }
 
-function saveModelLimits(models) {
+function saveModelLimits(models, plan = null) {
   try {
     GLib.mkdir_with_parents(CACHE_DIR(), 0o755);
-    const data = {fetchedAt: new Date().toISOString(), models};
+    const data = {fetchedAt: new Date().toISOString(), plan, models};
     Gio.File.new_for_path(MODELS_CACHE()).replace_contents(
       new TextEncoder().encode(JSON.stringify(data)), null, false,
       Gio.FileCreateFlags.REPLACE_DESTINATION, null);
@@ -501,7 +508,7 @@ async function fetchModelMetadata() {
   return {meta, retention};
 }
 
-async function fetchModelLimits() {
+async function fetchModelLimits(plan = 'go') {
   const session = new Soup.Session({timeout: 20});
   session.set_user_agent(USER_AGENT);
 
@@ -511,7 +518,7 @@ async function fetchModelLimits() {
     const msg = Soup.Message.new('GET', GO_CONSOLE_URL);
     msg.request_headers.append('Accept', 'text/html');
     const bytes = await session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null);
-    models = parseGoConsole(new TextDecoder().decode(bytes.get_data()));
+    models = parseGoConsole(new TextDecoder().decode(bytes.get_data()), plan);
   } catch (_e) {
     /* sigue con la documentación */
   }

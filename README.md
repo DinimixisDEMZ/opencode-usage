@@ -137,10 +137,13 @@ calcula a partir del **límite mensual del modelo de referencia**.
 Los límites son **por modelo** y la fuente que los publica es la
 [consola pública de Go](https://opencode.ai/console/go). La extensión la
 descarga (botones **Actualizar** en *General → Cuota* y en *Ofertas*) y cachea
-el resultado en `~/.cache/opencode-usage/go-models.json`. El *modelo de
-referencia* puede elegirse a mano, desde la página **Ofertas**, o dejarse en
-**Automático** (el modelo Go más usado este mes según `opencode stats`, con
-caché de una hora).
+el resultado en `~/.cache/opencode-usage/go-models.json`. El selector
+**Plan de OpenCode Go** (*General → Cuota*) elige la columna de la consola:
+`Go`, `Go Plus` o `Go Teams` (este último toma los límites de Go + $5 por
+modelo, según la documentación); al cambiarlo se recargan los límites. El
+*modelo de referencia* puede elegirse a mano, desde la página **Ofertas**, o
+dejarse en **Automático** (el modelo Go más usado este mes según `opencode
+stats`, con caché de una hora).
 
 Fracciones de la cuota mensual (según la documentación):
 

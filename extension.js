@@ -122,6 +122,7 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     this.x_expand = true;
 
     this._showGoId = this._settings.connect('changed::show-go', () => this._refresh());
+    this._planId = this._settings.connect('changed::plan', () => this._refresh());
   }
 
   /* Modelo Go más usado: lo aporta opencode v2. */
@@ -288,7 +289,7 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     const monthly = this._usage?.monthly;
     if (!monthly)
       return null;
-    const cache = loadModelLimits();
+    const cache = loadModelLimits(this._settings.get_string('plan'));
     const ref = this._settings.get_string('reference-model') || this._localStats?.goModel || '';
     const hit = cache ? matchModel(cache.models, ref) : null;
     const limit = hit?.limit ?? this._settings.get_double('quota-monthly');
@@ -329,6 +330,9 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     if (this._showGoId)
       this._settings.disconnect(this._showGoId);
     this._showGoId = 0;
+    if (this._planId)
+      this._settings.disconnect(this._planId);
+    this._planId = 0;
     if (this._session) this._session.abort();
     super.destroy();
   }

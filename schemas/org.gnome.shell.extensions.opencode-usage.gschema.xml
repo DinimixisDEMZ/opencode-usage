@@ -4,6 +4,16 @@
       <default>true</default>
       <summary>Mostrar el uso de OpenCode Go</summary>
     </key>
+    <key name="plan" type="s">
+      <default>'go'</default>
+      <choices>
+        <choice value='go'/>
+        <choice value='go-plus'/>
+        <choice value='go-teams'/>
+      </choices>
+      <summary>Plan de OpenCode Go</summary>
+      <description>Elige la columna de límites de la consola: Go, Go Plus o Go Teams</description>
+    </key>
     <key type="d" name="quota-monthly">
       <default>60.0</default>
       <summary>Cuota mensual de respaldo (US$)</summary>

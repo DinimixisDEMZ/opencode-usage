@@ -84,7 +84,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       title: _('General'),
       icon_name: 'ocu-settings-symbolic',
     });
-    const groupUi = new Adw.PreferencesGroup({title: _('Planes mostrados')});
+    const groupUi = new Adw.PreferencesGroup({title: _('Menú del reloj')});
 
     const addSwitch = (key, title, subtitle) => {
       const row = new Adw.ActionRow({title, subtitle});
@@ -113,7 +113,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     let syncingModel = false;
     const rebuildModelList = () => {
       syncingModel = true;
-      const cache = loadModelLimits();
+      const cache = loadModelLimits(settings.get_string('plan'));
       const models = cache?.models ?? [];
       const current = settings.get_string('reference-model');
       const list = new Gtk.StringList();
@@ -131,7 +131,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     rowModel.connect('notify::selected', () => {
       if (syncingModel)
         return;
-      const models = loadModelLimits()?.models ?? [];
+      const models = loadModelLimits(settings.get_string('plan'))?.models ?? [];
       const sel = rowModel.get_selected();
       settings.set_string('reference-model',
         sel === 0 ? '' : (models[sel - 1]?.model ?? ''));
@@ -146,7 +146,8 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       btnRefresh.set_sensitive(false);
       btnRefresh.set_label('…');
       try {
-        saveModelLimits(await fetchModelLimits());
+        saveModelLimits(await fetchModelLimits(settings.get_string('plan')),
+          settings.get_string('plan'));
         rebuildModelList();
       } catch (e) {
         rowRefresh.set_subtitle(_('Error') + ': ' + e.message);
@@ -178,6 +179,26 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       settings.set_double('quota-monthly', rowQuota.value);
     });
 
+    const PLANS = [['go', _('Go')], ['go-plus', _('Go Plus')], ['go-teams', _('Go Teams')]];
+    const rowPlan = new Adw.ComboRow({
+      title: _('Plan de OpenCode Go'),
+      subtitle: _('Elige la columna de límites de la consola'),
+    });
+    const planList = new Gtk.StringList();
+    for (const [, label] of PLANS)
+      planList.append(label);
+    rowPlan.set_model(planList);
+    const planIdx = PLANS.findIndex(([id]) => id === settings.get_string('plan'));
+    rowPlan.set_selected(planIdx >= 0 ? planIdx : 0);
+    rowPlan.connect('notify::selected', () => {
+      const id = PLANS[rowPlan.get_selected()]?.[0] ?? 'go';
+      if (id === settings.get_string('plan'))
+        return;
+      settings.set_string('plan', id);
+      btnRefresh.clicked();
+    });
+
+    groupQuota.add(rowPlan);
     groupQuota.add(rowModel);
     groupQuota.add(rowRefresh);
     groupQuota.add(rowOffers);
@@ -218,7 +239,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     page.add(group);
     page.add(listGroup);
 
-    let models = loadModelLimits()?.models ?? [];
+    let models = loadModelLimits(settings.get_string('plan'))?.models ?? [];
     let rows = [];
 
     const fmtNum = n => n == null ? '—'
@@ -322,8 +343,8 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       btnRefresh.set_sensitive(false);
       btnRefresh.set_label('…');
       try {
-        models = await fetchModelLimits();
-        saveModelLimits(models);
+        models = await fetchModelLimits(settings.get_string('plan'));
+        saveModelLimits(models, settings.get_string('plan'));
         render();
       } catch (e) {
         rowRefresh.set_subtitle(_('Error') + ': ' + e.message);
@@ -334,6 +355,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     };
 
     btnRefresh.connect('clicked', refresh);
+    settings.connect('changed::plan', () => refresh());
     rowSort.connect('notify::selected', render);
     render();
     if (models.length === 0)
@@ -407,7 +429,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     let effLabel = '';
 
     const resolveQuota = async () => {
-      const cache = loadModelLimits();
+      const cache = loadModelLimits(settings.get_string('plan'));
       let refId = settings.get_string('reference-model');
       if (!refId)
         refId = await mostUsedGoModel();

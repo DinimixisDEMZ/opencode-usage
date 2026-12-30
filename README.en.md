@@ -2,6 +2,16 @@
 
 [Español](README.md) | English
 
+![Vegetariano][badge-vegetariano]
+
+**AIxHuman Mixed** · decision: human · implementation: assisted ·
+[full credits][food-badges]
+
+<!-- markdownlint-disable-next-line MD013 -->
+[badge-vegetariano]: https://raw.githubusercontent.com/DinimixisDEMZ/ai-food-badges/main/badges/vegetariano.svg
+<!-- markdownlint-disable-next-line MD013 -->
+[food-badges]: https://github.com/DinimixisDEMZ/ai-food-badges#1-opencode-usage
+
 A GNOME Shell extension that shows the remaining quota of your OpenCode
 (**Go** plan) subscription as displayed on the
 [opencode.ai/workspace](https://opencode.ai/workspace) dashboard: 5-hour,

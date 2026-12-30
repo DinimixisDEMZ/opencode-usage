@@ -53,12 +53,14 @@ function _readShellAccent() {
   }
 }
 
+let _shellAccentId = 0;
+
 function onShellAccentChanged(fn) {
   if (!_shellAccentHooked) {
     _shellAccentHooked = true;
     _readShellAccent();
     try {
-      St.ThemeContext.get_for_stage(global.stage)
+      _shellAccentId = St.ThemeContext.get_for_stage(global.stage)
         .connect('notify::accent-color', () => {
           _readShellAccent();
           for (const f of _shellAccentListeners) f();
@@ -70,6 +72,19 @@ function onShellAccentChanged(fn) {
   _shellAccentListeners.add(fn);
   _readShellAccent();
   return () => _shellAccentListeners.delete(fn);
+}
+
+function offShellAccent() {
+  if (_shellAccentId) {
+    try {
+      St.ThemeContext.get_for_stage(global.stage).disconnect(_shellAccentId);
+    } catch (_e) {
+      /* ya desconectada */
+    }
+    _shellAccentId = 0;
+  }
+  _shellAccentHooked = false;
+  _shellAccentListeners.clear();
 }
 
 Gio._promisify(Soup.Session.prototype, 'send_and_read_async', 'send_and_read_finish');
@@ -367,5 +382,6 @@ export default class OpenCodeUsageExtension extends Extension {
     this._section?.destroy();
     this._section = null;
     this._dateMenu = null;
+    offShellAccent();
   }
 }

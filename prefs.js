@@ -20,6 +20,16 @@ const periodName = (p) => {
   }
 };
 
+/* El CLI no atribuye coste a sesiones recientes de Go: solo se muestra
+   cuando es mayor que cero, para no dar la impresión de consumo gratuito. */
+const statSubtitle = ({cost, steps, tokens}) => {
+  const parts = [];
+  if (cost > 0)
+    parts.push(`$${cost.toFixed(2)}`);
+  parts.push(`${steps} ${_('pasos')}`, `${fmtTokens(tokens)} tokens`);
+  return parts.join('  ·  ');
+};
+
 export default class OpenCodeUsagePreferences extends ExtensionPreferences {
   fillPreferencesWindow(window) {
     this.initTranslations();
@@ -555,13 +565,13 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
 
       try {
         const periods = await periodStats();
-        const maxCost = Math.max(0.01, ...periods.map(r => r.cost));
+        const maxSteps = Math.max(1, ...periods.map(r => r.steps));
         for (const r of periods) {
           folderPeriods.add_row(makeStatRow({
             icon: 'document-open-recent-symbolic',
             title: periodName(r.periodo),
-            subtitle: `$${r.cost.toFixed(2)}  ·  ${r.steps} ${_('pasos')}  ·  ${fmtTokens(r.tokens)} tokens`,
-            barFraction: r.cost / maxCost,
+            subtitle: statSubtitle(r),
+            barFraction: r.steps / maxSteps,
           }));
         }
       } catch (e) {
@@ -575,7 +585,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
         for (const m of models) {
           const row = new Adw.ActionRow({
             title: m.id ?? _('(sin modelo)'),
-            subtitle: `$${m.cost.toFixed(2)}  ·  ${m.steps} ${_('pasos')}  ·  ${fmtTokens(m.tokens)} tokens`,
+            subtitle: statSubtitle(m),
           });
           row.add_prefix(new Gtk.Image({icon_name: 'ocu-brain-symbolic'}));
           folderModels.add_row(row);

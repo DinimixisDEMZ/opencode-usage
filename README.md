@@ -203,16 +203,19 @@ Iconos de las pestañas y listas de Preferencias:
 | Pestaña Ofertas | `starred-symbolic` | Tema (Adwaita) |
 | Resúmenes | `ocu-analysis-symbolic` | IDK (`analysis`) |
 | Por modelo | `ocu-brain-symbolic` | IDK (`brain-augmented`) |
-| Lic./datos: permitido | `ocu-shield-full-symbolic` | IDK (`shield-full`) |
-| Lic./datos: parcial | `ocu-shield-half-symbolic` | IDK (`shield-half`) |
-| Lic./datos: prohibido | `ocu-forbidden-symbolic` | IDK (`forbidden`) |
+| Lic.: abierta | `ocu-padlock-open-symbolic` | IDK (`padlock-open`) |
+| Lic.: especial | `ocu-padlock-exclamation-symbolic` | `padlock-exclamation` |
+| Lic.: cerrada | `ocu-padlock-closed-symbolic` | IDK (`padlock-closed`) |
+| Datos: permitido | `ocu-shield-full-symbolic` | IDK (`shield-full`) |
+| Datos: parcial | `ocu-shield-half-symbolic` | IDK (`shield-half`) |
+| Datos: prohibido | `ocu-forbidden-symbolic` | IDK (`forbidden`) |
 
 Los iconos del
 [GNOME Icon Development Kit](https://gitlab.gnome.org/Teams/Design/icon-development-kit)
 (licencia **CC0 1.0**) se empaquetan en `icons/` con sufijo `-symbolic` para
-que GTK los reconozca como simbólicos y los recoloree según el tema. Licencia y
-privacidad comparten tres estados (permitido, parcial, prohibido) con colores
-Adwaita (verde, amarillo, rojo) y el detalle en el tooltip de cada fila.
+que GTK los reconozca como simbólicos y los recoloree según el tema. Licencia
+usa candados y privacidad usa escudos, con colores Adwaita (verde, amarillo,
+rojo) y el detalle en el tooltip de cada fila.
 
 En el panel del reloj (Shell) se usan iconos del tema del sistema, ya que
 GNOME Shell no expone el tema de iconos a las extensiones para añadir rutas

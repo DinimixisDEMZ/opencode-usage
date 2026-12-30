@@ -243,15 +243,15 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
         parts.push(`${_('retención')} ${m.retentionDays} d`);
       return parts.join(' · ');
     };
-    /* Tres estados compartidos por licencia y privacidad, en la misma familia
-       de IDK: permitido (escudo lleno), parcial (medio escudo), prohibido. */
+    /* Dos ejes con vocabularios distintos pero del mismo IDK: candados para
+       la licencia de los pesos, escudos para la privacidad de los datos. */
     const licenseIcon = m => {
       if (m.contributor)
-        return ['ocu-shield-half-symbolic', _('Licencia especial (Contributor: comparte datos para entrenar)'), 'warning'];
+        return ['ocu-padlock-exclamation-symbolic', _('Licencia especial (Contributor: comparte datos para entrenar)'), 'warning'];
       if (m.openWeights === true)
-        return ['ocu-shield-full-symbolic', _('Pesos abiertos (open weights)'), 'success'];
+        return ['ocu-padlock-open-symbolic', _('Pesos abiertos (open weights)'), 'success'];
       if (m.openWeights === false)
-        return ['ocu-forbidden-symbolic', _('Cerrado (propietario)'), 'error'];
+        return ['ocu-padlock-closed-symbolic', _('Cerrado (propietario)'), 'error'];
       return null;
     };
     const dataIcon = m => {

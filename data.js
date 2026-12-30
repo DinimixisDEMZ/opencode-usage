@@ -2,12 +2,12 @@
  * Capa de datos: todo sale de las interfaces oficiales de opencode v2.
  *
  *   opencode auth export   credenciales activas (token OAuth de Console o API key)
- *   opencode --version     versión del CLI (para el User-Agent)
  *   opencode stats --json  estadísticas locales
  *   opencode api           rangos de fecha exactos de esas estadísticas
  *
- * Lo único que requiere red es la cuota de Go:
- * GET https://opencode.ai/zen/go/v1/usage con el token que ya usa el propio CLI.
+ * Red: la cuota de Go (GET https://opencode.ai/zen/go/v1/usage con el token
+ * del CLI) y, solo al pulsar Actualizar en Ofertas, las fuentes públicas de
+ * límites y metadatos de modelos.
  */
 
 import Gio from 'gi://Gio';

@@ -24,8 +24,10 @@ No añade ningún icono a la barra superior.
 
 ## Cómo funciona
 
-Todos los datos salen de las **interfaces oficiales de opencode v2**; la
-extensión no lee archivos internos ni duplica su lógica de autenticación:
+La cuota y las estadísticas salen de las **interfaces oficiales de opencode
+v2**; la extensión no lee archivos internos ni duplica su lógica de
+autenticación. Los límites y metadatos de modelos se obtienen de fuentes
+públicas (detalladas más abajo):
 
 | Dato | Interfaz |
 | --- | --- |
@@ -84,8 +86,8 @@ gnome-extensions enable opencode-usage@dinimixis
 La ventana de Preferencias incluye una página **Estadísticas** que consulta
 `opencode stats --json` (y `opencode api` para el rango del mes):
 
-- **Resúmenes** por periodo: Hoy, 7 días y Este mes (coste, pasos y
-  tokens).
+- **Resúmenes** por periodo: Hoy, 7 días y Este mes (sesiones, prompts,
+  pasos, tokens y caché; el coste solo se muestra si el CLI lo atribuye).
 - **Por modelo**: coste, pasos y tokens de los 10 modelos más costosos (con su
   `providerID`).
 - **Actividad**: heatmap de **pasos por día** (año, mes y semana) con rachas.
@@ -106,10 +108,10 @@ según consumo) y cada modelo puede fijarse como *modelo de referencia* con
 
 Cada fila muestra además:
 
-- **Licencia**: candado abierto (open weights), candado cerrado (propietario)
-  o triángulo (licencia especial, p. ej. Contributor).
-- **Datos**: escudo alto (no entrena por defecto) o bajo (Contributor que
-  comparte datos para entrenar); el tooltip indica la retención en días.
+- **Licencia**: candado abierto (open weights), cerrado (propietario) o con
+  signo de exclamación (licencia especial, p. ej. Contributor).
+- **Datos**: ojo cerrado (no recopila), abierto (recopila para entrenar) o
+  neutro (según configuración o retención); el tooltip indica los días.
 - **Contexto** y retención en el subtítulo.
 
 Los iconos van a la izquierda del título y usan la paleta de Adwaita: verde
@@ -118,6 +120,13 @@ Los iconos van a la izquierda del título y usan la paleta de Adwaita: verde
 
 Los metadatos salen de [models.dev](https://models.dev) (`open_weights`,
 contexto) y de la tabla de privacidad de la documentación (retención).
+
+Los límites por modelo y las peticiones estimadas **no están expuestos ni por
+la API ni por el CLI**: se obtienen parseando el HTML público de
+[opencode.ai/console/go](https://opencode.ai/console/go) (sin autenticación y
+solo al pulsar **Actualizar**), con la documentación de Go como respaldo. Es
+la parte más frágil: si cambia el formato de la página, el botón muestra el
+error y se conserva la caché local.
 
 ## Cuota y restante
 
@@ -158,6 +167,11 @@ referencia frente al modelo elegido.
 - Colores por umbral de uso: verde (<50 %), amarillo (50–79 %) y rojo
   (≥80 %); el `status` que devuelve la API (`warning`/`exceeded`) tiene
   prioridad.
+
+## Licencia
+
+GPL-3.0-or-later; el texto completo está en `LICENSE`. Los iconos de `icons/`
+son del GNOME Icon Development Kit (CC0 1.0), atribuidos arriba.
 
 ## Estructura
 

@@ -121,7 +121,7 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
     this.add_child(this._contentBox);
     this.x_expand = true;
 
-    this._settings.connect('changed::show-go', () => this._refresh());
+    this._showGoId = this._settings.connect('changed::show-go', () => this._refresh());
   }
 
   /* Modelo Go más usado: lo aporta opencode v2. */
@@ -326,6 +326,9 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
   }
 
   destroy() {
+    if (this._showGoId)
+      this._settings.disconnect(this._showGoId);
+    this._showGoId = 0;
     if (this._session) this._session.abort();
     super.destroy();
   }

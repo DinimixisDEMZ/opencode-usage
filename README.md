@@ -2,14 +2,14 @@
 
 Español | [English](README.en.md)
 
-![Vegetariano][badge-vegetariano]
+![Integral][badge-integral]
 
 **AIxHuman Mixed** · decisión: humana · implementación: asistida
 Herramientas: DeepSeek 1214 Flash + Tencent Hy4.1 Flash ·
 servido por un humano.
 
 <!-- markdownlint-disable-next-line MD013 -->
-[badge-vegetariano]: https://raw.githubusercontent.com/DinimixisDEMZ/ai-food-badges/main/badges/vegetariano.svg
+[badge-integral]: https://raw.githubusercontent.com/DinimixisDEMZ/ai-food-badges/main/badges/integral.svg
 
 Extensión de GNOME Shell que muestra la cuota restante de tu suscripción
 OpenCode (plan **Go**) tal y como se ve en el dashboard de

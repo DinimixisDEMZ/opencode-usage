@@ -206,16 +206,16 @@ Iconos de las pestañas y listas de Preferencias:
 | Lic.: abierta | `ocu-padlock-open-symbolic` | IDK (`padlock-open`) |
 | Lic.: especial | `ocu-padlock-exclamation-symbolic` | `padlock-exclamation` |
 | Lic.: cerrada | `ocu-padlock-closed-symbolic` | IDK (`padlock-closed`) |
-| Datos: permitido | `ocu-shield-full-symbolic` | IDK (`shield-full`) |
-| Datos: parcial | `ocu-shield-half-symbolic` | IDK (`shield-half`) |
-| Datos: prohibido | `ocu-forbidden-symbolic` | IDK (`forbidden`) |
+| Datos: no recopila | `ocu-eye-closed-symbolic` | IDK (`eye-closed`) |
+| Datos: según config. | `ocu-eye-symbolic` | IDK (`eye`) |
+| Datos: recopila | `ocu-eye-open-symbolic` | IDK (`eye-open`) |
 
 Los iconos del
 [GNOME Icon Development Kit](https://gitlab.gnome.org/Teams/Design/icon-development-kit)
 (licencia **CC0 1.0**) se empaquetan en `icons/` con sufijo `-symbolic` para
 que GTK los reconozca como simbólicos y los recoloree según el tema. Licencia
-usa candados y privacidad usa escudos, con colores Adwaita (verde, amarillo,
-rojo) y el detalle en el tooltip de cada fila.
+usa candados y privacidad usa ojos, con colores Adwaita (verde, amarillo, rojo)
+y el detalle en el tooltip de cada fila.
 
 En el panel del reloj (Shell) se usan iconos del tema del sistema, ya que
 GNOME Shell no expone el tema de iconos a las extensiones para añadir rutas

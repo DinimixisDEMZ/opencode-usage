@@ -244,7 +244,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       return parts.join(' · ');
     };
     /* Dos ejes con vocabularios distintos pero del mismo IDK: candados para
-       la licencia de los pesos, escudos para la privacidad de los datos. */
+       la licencia de los pesos, ojos para la privacidad de los datos. */
     const licenseIcon = m => {
       if (m.contributor)
         return ['ocu-padlock-exclamation-symbolic', _('Licencia especial (Contributor: comparte datos para entrenar)'), 'warning'];
@@ -257,14 +257,14 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     const dataIcon = m => {
       const ret = m.retentionDays != null ? ` · ${_('retención')} ${m.retentionDays} d` : '';
       if (m.contributor || m.training === true)
-        return ['ocu-forbidden-symbolic', _('Recopila datos para entrenar: Sí') + ret, 'error'];
+        return ['ocu-eye-open-symbolic', _('Recopila datos para entrenar: Sí') + ret, 'error'];
       if (m.training === false) {
         const retained = m.retentionDays != null && m.retentionDays > 0;
-        return [retained ? 'ocu-shield-half-symbolic' : 'ocu-shield-full-symbolic',
+        return [retained ? 'ocu-eye-symbolic' : 'ocu-eye-closed-symbolic',
           _('No recopila para entrenar (por defecto)') + ret,
           retained ? 'warning' : 'success'];
       }
-      return ['ocu-shield-half-symbolic', _('Recopilación de datos: según la configuración de privacidad') + ret, 'warning'];
+      return ['ocu-eye-symbolic', _('Recopilación de datos: según la configuración de privacidad') + ret, 'warning'];
     };
 
     const render = () => {

@@ -160,8 +160,8 @@ referencia frente al modelo elegido.
 
 ## Notas
 
-- La extensión es exclusiva de **OpenCode Go** (el plan Zen no expone endpoint
-  de cuota).
+- La extensión es exclusiva de la familia **OpenCode Go** (Go, Go Plus y Go
+  Teams); solo esta familia expone el endpoint de cuota.
 - El porcentaje que devuelve la API está redondeado (p. ej. `2` frente al
   `1.1%` que muestra la web); es el dato oficial de la API.
 - Colores por umbral de uso: verde (<50 %), amarillo (50–79 %) y rojo

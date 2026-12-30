@@ -20,7 +20,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gjs gir1.2-gtk-4.0 gir1.2-adw-1 \
-            libglib2.0-bin gettext zip
+            gir1.2-soup-3.0 libglib2.0-bin gettext zip
 
       - name: Esquema y traducciones
         run: |

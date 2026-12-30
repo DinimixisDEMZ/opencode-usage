@@ -59,6 +59,7 @@ jobs:
       - name: Adjuntar zip a la release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release create "$GITHUB_REF_NAME" opencode-usage@dinimixis.zip \
             --generate-notes || \

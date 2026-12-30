@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenCode Usage\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 10:46-0400\n"
+"POT-Creation-Date: 2026-12-30 12:57-0400\n"
 "PO-Revision-Date: 2026-10-17 17:20-0400\n"
 "Last-Translator: dinimixis\n"
 "Language-Team: English\n"
@@ -11,67 +11,71 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension.js:16 prefs.js:399
+#: extension.js:17 prefs.js:399
 msgid "5 horas"
 msgstr "5 hours"
 
-#: extension.js:18 prefs.js:400
+#: extension.js:19 prefs.js:400
 msgid "Semanal"
 msgstr "Weekly"
 
-#: extension.js:20 prefs.js:401
+#: extension.js:21 prefs.js:401
 msgid "Mensual"
 msgstr "Monthly"
 
-#: extension.js:107
+#: extension.js:108
 msgid "reiniciando..."
 msgstr "resetting..."
 
-#: extension.js:111
+#: extension.js:112
 msgid "en"
 msgstr "in"
 
-#: extension.js:112
+#: extension.js:113
 msgid "d"
 msgstr "d"
 
-#: extension.js:112 extension.js:113
+#: extension.js:113 extension.js:114
 msgid "h"
 msgstr "h"
 
-#: extension.js:113 extension.js:114
+#: extension.js:114 extension.js:115
 msgid "m"
 msgstr "m"
 
-#: extension.js:229
+#: extension.js:230
 msgid "Uso de OpenCode"
 msgstr "OpenCode Usage"
 
-#: extension.js:234 prefs.js:144 prefs.js:234 prefs.js:366
+#: extension.js:235
+msgid "Abrir consola de OpenCode"
+msgstr "Open OpenCode console"
+
+#: extension.js:244 prefs.js:144 prefs.js:234 prefs.js:366
 msgid "Actualizar"
 msgstr "Refresh"
 
-#: extension.js:236
+#: extension.js:246
 msgid "Preferencias"
 msgstr "Preferences"
 
-#: extension.js:252
+#: extension.js:262
 msgid "OpenCode Go desactivado en Preferencias."
 msgstr "OpenCode Go disabled in Preferences."
 
-#: extension.js:259
+#: extension.js:269
 msgid "sin datos"
 msgstr "no data"
 
-#: extension.js:262 prefs.js:609 prefs.js:625
+#: extension.js:272 prefs.js:609 prefs.js:625
 msgid "No disponible"
 msgstr "Not available"
 
-#: extension.js:336 prefs.js:538
+#: extension.js:346 prefs.js:538
 msgid "Mes"
 msgstr "Monthly"
 
-#: extension.js:342 prefs.js:475 prefs.js:477
+#: extension.js:352 prefs.js:475 prefs.js:477
 msgid "queda"
 msgstr "Remaining"
 

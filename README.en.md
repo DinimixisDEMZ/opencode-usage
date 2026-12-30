@@ -16,8 +16,9 @@ A GNOME Shell extension that shows the remaining quota of your OpenCode
 Weekly and Monthly usage, plus the time until each quota resets.
 
 It integrates into the **date/notification menu** (the clock menu): an
-"OpenCode Usage" header with compact refresh and preferences buttons on the
-right, and the three quotas in a single row (**5 hours** on the left,
+"OpenCode Usage" header with compact web console, refresh and preferences
+buttons on the right, and the three quotas in a single row (**5 hours** on the
+left,
 **Weekly** in the center, **Monthly** on the right), each with a Cairo progress
 bar, used percentage, threshold color and time until reset.
 

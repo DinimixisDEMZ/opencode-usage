@@ -18,8 +18,9 @@ Semanal y Mensual, con el tiempo hasta el reinicio de cada cuota.
 
 Se muestra integrada en el **menú de fecha/notificaciones** (el del reloj),
 como una sección más: encabezado "Uso de OpenCode" con botones compactos de
-refrescar y preferencias arriba a la derecha, y las tres cuotas en una sola
-fila (**5 horas** a la izquierda, **Semanal** al centro, **Mensual** a la
+consola web, refrescar y preferencias arriba a la derecha, y las tres cuotas
+en una sola fila (**5 horas** a la izquierda, **Semanal** al centro, **Mensual**
+a la
 derecha), cada una con su barra de progreso (dibujada con Cairo), el
 porcentaje usado, el color según umbral y el tiempo restante hasta el
 reinicio.

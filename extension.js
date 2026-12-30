@@ -9,6 +9,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {USER_AGENT, loadModelLimits, matchModel, mostUsedGoModel, fetchUsage} from './data.js';
 
 const METRICS_KEYS = ['rolling', 'weekly', 'monthly'];
+const CONSOLE_URL = 'https://opencode.ai/console/';
 
 function metricLabel(key) {
   switch (key) {
@@ -230,6 +231,15 @@ class OpenCodeUsageSection extends PopupMenu.PopupBaseMenuItem {
       style_class: 'ocu-header',
       x_expand: true,
     }));
+    header.add_child(this._makeIconButton(
+      'web-browser-symbolic', _('Abrir consola de OpenCode'), () => {
+        Main.panel.statusArea.dateMenu?.menu?.close();
+        try {
+          Gio.AppInfo.launch_default_for_uri(CONSOLE_URL, null);
+        } catch (e) {
+          console.warn('[opencode-usage] no se pudo abrir el navegador:', e.message);
+        }
+      }));
     header.add_child(this._makeIconButton(
       'view-refresh-symbolic', _('Actualizar'), () => this.refresh()));
     header.add_child(this._makeIconButton(

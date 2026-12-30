@@ -243,24 +243,28 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
         parts.push(`${_('retención')} ${m.retentionDays} d`);
       return parts.join(' · ');
     };
+    /* Tres estados compartidos por licencia y privacidad, en la misma familia
+       de IDK: permitido (escudo con check), parcial (medio escudo), prohibido. */
     const licenseIcon = m => {
       if (m.contributor)
-        return ['emblem-important-symbolic', _('Licencia especial (Contributor: comparte datos para entrenar)'), 'warning'];
+        return ['ocu-shield-half-symbolic', _('Licencia especial (Contributor: comparte datos para entrenar)'), 'warning'];
       if (m.openWeights === true)
-        return ['changes-allow-symbolic', _('Pesos abiertos (open weights)'), 'success'];
+        return ['ocu-shield-check-symbolic', _('Pesos abiertos (open weights)'), 'success'];
       if (m.openWeights === false)
-        return ['changes-prevent-symbolic', _('Cerrado (propietario)'), 'error'];
+        return ['ocu-forbidden-symbolic', _('Cerrado (propietario)'), 'error'];
       return null;
     };
     const dataIcon = m => {
       const ret = m.retentionDays != null ? ` · ${_('retención')} ${m.retentionDays} d` : '';
       if (m.contributor || m.training === true)
-        return ['security-low-symbolic', _('Recopila datos para entrenar: Sí') + ret, 'error'];
+        return ['ocu-forbidden-symbolic', _('Recopila datos para entrenar: Sí') + ret, 'error'];
       if (m.training === false) {
-        const cls = m.retentionDays != null && m.retentionDays > 0 ? 'warning' : 'success';
-        return ['security-high-symbolic', _('No recopila para entrenar (por defecto)') + ret, cls];
+        const retained = m.retentionDays != null && m.retentionDays > 0;
+        return [retained ? 'ocu-shield-half-symbolic' : 'ocu-shield-check-symbolic',
+          _('No recopila para entrenar (por defecto)') + ret,
+          retained ? 'warning' : 'success'];
       }
-      return ['dialog-warning-symbolic', _('Recopilación de datos: según la configuración de privacidad') + ret, 'warning'];
+      return ['ocu-shield-half-symbolic', _('Recopilación de datos: según la configuración de privacidad') + ret, 'warning'];
     };
 
     const render = () => {
@@ -585,7 +589,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
         const maxSteps = Math.max(1, ...periods.map(r => r.steps));
         for (const r of periods) {
           folderPeriods.add_row(makeStatRow({
-            icon: 'document-open-recent-symbolic',
+            icon: 'ocu-analysis-symbolic',
             title: periodName(r.periodo),
             subtitle: periodSubtitle(r),
             barFraction: r.steps / maxSteps,

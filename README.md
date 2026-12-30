@@ -201,19 +201,18 @@ Iconos de las pestañas y listas de Preferencias:
 | Pestaña General | `ocu-settings-symbolic` | IDK (`cogged-wheel`) |
 | Pestaña Estadísticas | `ocu-graph-symbolic` | IDK (`graph`) |
 | Pestaña Ofertas | `starred-symbolic` | Tema (Adwaita) |
+| Resúmenes | `ocu-analysis-symbolic` | IDK (`analysis`) |
 | Por modelo | `ocu-brain-symbolic` | IDK (`brain-augmented`) |
-| Resúmenes | `document-open-recent-symbolic` | Tema (Adwaita) |
+| Lic./datos: permitido | `ocu-shield-check-symbolic` | IDK (`shield-check`) |
+| Lic./datos: parcial | `ocu-shield-half-symbolic` | IDK (`shield-half`) |
+| Lic./datos: prohibido | `ocu-forbidden-symbolic` | IDK (`forbidden`) |
 
 Los iconos del
 [GNOME Icon Development Kit](https://gitlab.gnome.org/Teams/Design/icon-development-kit)
 (licencia **CC0 1.0**) se empaquetan en `icons/` con sufijo `-symbolic` para
-que GTK los reconozca como simbólicos y los recoloree según el tema.
-
-Nota: los iconos grappa del IK de **trazo simple** (p. ej. `clock`, `folder`)
-se renderizan como siluetas sólidas con el GTK actual, por eso esos dos usos
-se cubren con los iconos equivalentes del tema, que son las versiones
-compiladas de los mismos diseños (el propio IK los mapea a
-`document-open-recent-symbolic` y `folder-symbolic`).
+que GTK los reconozca como simbólicos y los recoloree según el tema. Licencia y
+privacidad comparten tres estados (permitido, parcial, prohibido) con colores
+Adwaita (verde, amarillo, rojo) y el detalle en el tooltip de cada fila.
 
 En el panel del reloj (Shell) se usan iconos del tema del sistema, ya que
 GNOME Shell no expone el tema de iconos a las extensiones para añadir rutas

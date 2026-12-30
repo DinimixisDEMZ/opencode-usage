@@ -1,5 +1,7 @@
 # OpenCode Usage (GNOME Shell)
 
+Español | [English](README.en.md)
+
 Extensión de GNOME Shell que muestra la cuota restante de tu suscripción
 OpenCode (plan **Go**) tal y como se ve en el dashboard de
 [opencode.ai/workspace](https://opencode.ai/workspace) — Uso de 5 horas,

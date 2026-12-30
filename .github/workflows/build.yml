@@ -36,7 +36,7 @@ jobs:
           node-version: '24'
 
       - name: Markdownlint
-        run: npx --yes markdownlint-cli2 "README.md"
+        run: npx --yes markdownlint-cli2 "README.md" "README.en.md"
 
       - name: Empaquetar
         run: make pack

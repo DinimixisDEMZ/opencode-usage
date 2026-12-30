@@ -32,7 +32,7 @@ pack: build-schemas translations
 	rm -f $(UUID).zip
 	zip -r $(UUID).zip \
 		metadata.json extension.js prefs.js data.js widgets.js \
-		stylesheet.css schemas icons locale README.md LICENSE
+		stylesheet.css schemas icons locale README.md README.en.md LICENSE
 	@echo "Empaquetado: $(UUID).zip"
 	@echo "Instalar:    gnome-extensions install --force $(UUID).zip"
 

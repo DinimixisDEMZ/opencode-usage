@@ -244,12 +244,12 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
       return parts.join(' · ');
     };
     /* Tres estados compartidos por licencia y privacidad, en la misma familia
-       de IDK: permitido (escudo con check), parcial (medio escudo), prohibido. */
+       de IDK: permitido (escudo lleno), parcial (medio escudo), prohibido. */
     const licenseIcon = m => {
       if (m.contributor)
         return ['ocu-shield-half-symbolic', _('Licencia especial (Contributor: comparte datos para entrenar)'), 'warning'];
       if (m.openWeights === true)
-        return ['ocu-shield-check-symbolic', _('Pesos abiertos (open weights)'), 'success'];
+        return ['ocu-shield-full-symbolic', _('Pesos abiertos (open weights)'), 'success'];
       if (m.openWeights === false)
         return ['ocu-forbidden-symbolic', _('Cerrado (propietario)'), 'error'];
       return null;
@@ -260,7 +260,7 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
         return ['ocu-forbidden-symbolic', _('Recopila datos para entrenar: Sí') + ret, 'error'];
       if (m.training === false) {
         const retained = m.retentionDays != null && m.retentionDays > 0;
-        return [retained ? 'ocu-shield-half-symbolic' : 'ocu-shield-check-symbolic',
+        return [retained ? 'ocu-shield-half-symbolic' : 'ocu-shield-full-symbolic',
           _('No recopila para entrenar (por defecto)') + ret,
           retained ? 'warning' : 'success'];
       }

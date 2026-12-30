@@ -203,7 +203,7 @@ Iconos de las pestañas y listas de Preferencias:
 | Pestaña Ofertas | `starred-symbolic` | Tema (Adwaita) |
 | Resúmenes | `ocu-analysis-symbolic` | IDK (`analysis`) |
 | Por modelo | `ocu-brain-symbolic` | IDK (`brain-augmented`) |
-| Lic./datos: permitido | `ocu-shield-check-symbolic` | IDK (`shield-check`) |
+| Lic./datos: permitido | `ocu-shield-full-symbolic` | IDK (`shield-full`) |
 | Lic./datos: parcial | `ocu-shield-half-symbolic` | IDK (`shield-half`) |
 | Lic./datos: prohibido | `ocu-forbidden-symbolic` | IDK (`forbidden`) |
 

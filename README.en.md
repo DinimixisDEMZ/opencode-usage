@@ -8,7 +8,7 @@
 [full credits][food-badges]
 
 <!-- markdownlint-disable-next-line MD013 -->
-[badge-vegetariano]: https://raw.githubusercontent.com/DinimixisDEMZ/ai-food-badges/main/badges/vegetariano.svg
+[badge-vegetariano]: https://raw.githubusercontent.com/DinimixisDEMZ/ai-food-badges/main/badges/en/vegetarian.svg
 <!-- markdownlint-disable-next-line MD013 -->
 [food-badges]: https://github.com/DinimixisDEMZ/ai-food-badges#1-opencode-usage
 

@@ -4,13 +4,11 @@
 
 ![Vegetariano][badge-vegetariano]
 
-**AIxHuman Mixed** · decision: human · implementation: assisted ·
-[full credits][food-badges]
+**AIxHuman Mixed** · decision: human · implementation: assisted
+Tools: DeepSeek 1214 Flash + Tencent Hy4.1 Flash · served by a human.
 
 <!-- markdownlint-disable-next-line MD013 -->
 [badge-vegetariano]: https://raw.githubusercontent.com/DinimixisDEMZ/ai-food-badges/main/badges/en/vegetarian.svg
-<!-- markdownlint-disable-next-line MD013 -->
-[food-badges]: https://github.com/DinimixisDEMZ/ai-food-badges#1-opencode-usage
 
 A GNOME Shell extension that shows the remaining quota of your OpenCode
 (**Go** plan) subscription as displayed on the

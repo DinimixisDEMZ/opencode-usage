@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenCode Usage\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 12:57-0400\n"
+"POT-Creation-Date: 2026-12-30 13:02-0400\n"
 "PO-Revision-Date: 2026-10-17 17:20-0400\n"
 "Last-Translator: dinimixis\n"
 "Language-Team: English\n"
@@ -44,12 +44,12 @@ msgid "m"
 msgstr "m"
 
 #: extension.js:230
-msgid "Uso de OpenCode"
-msgstr "OpenCode Usage"
-
-#: extension.js:235
 msgid "Abrir consola de OpenCode"
 msgstr "Open OpenCode console"
+
+#: extension.js:239
+msgid "Uso de OpenCode"
+msgstr "OpenCode Usage"
 
 #: extension.js:244 prefs.js:144 prefs.js:234 prefs.js:366
 msgid "Actualizar"

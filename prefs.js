@@ -241,6 +241,17 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
 
     let models = loadModelLimits(settings.get_string('plan'))?.models ?? [];
     let rows = [];
+    const useButtons = new Map();
+
+    /* Cambiar el modelo de referencia solo afecta a dos botones: recrear la
+       lista perdería el scroll y el foco de la fila pulsada. */
+    const setCurrent = model => {
+      for (const [name, btn] of useButtons) {
+        const inUse = name === model;
+        btn.set_label(inUse ? _('En uso') : _('Usar'));
+        btn.set_sensitive(!inUse);
+      }
+    };
 
     const fmtNum = n => n == null ? '—'
       : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -289,9 +300,12 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
     };
 
     const render = () => {
-      for (const row of rows)
+      for (const row of rows) {
         listGroup.remove(row);
+        row.destroy();
+      }
       rows = [];
+      useButtons.clear();
 
       const sorted = [...models].sort((a, b) => {
         if (rowSort.get_selected() === 1) {
@@ -327,12 +341,12 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
           valign: Gtk.Align.CENTER,
           tooltip_text: _('Usar como modelo de referencia'),
         });
-        if (inUse)
-          use.set_sensitive(false);
+        use.set_sensitive(!inUse);
         use.connect('clicked', () => {
           settings.set_string('reference-model', m.model);
-          render();
+          setCurrent(m.model);
         });
+        useButtons.set(m.model, use);
         row.add_suffix(use);
         listGroup.add(row);
         rows.push(row);
@@ -356,6 +370,8 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
 
     btnRefresh.connect('clicked', refresh);
     settings.connect('changed::plan', () => refresh());
+    settings.connect('changed::reference-model',
+      () => setCurrent(settings.get_string('reference-model')));
     rowSort.connect('notify::selected', render);
     render();
     if (models.length === 0)

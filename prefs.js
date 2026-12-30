@@ -173,8 +173,8 @@ export default class OpenCodeUsagePreferences extends ExtensionPreferences {
 
     const rowSort = new Adw.ComboRow({title: _('Ordenar por')});
     const sortList = new Gtk.StringList();
-    sortList.append(_('Menos consumo (peticiones por 5 h)'));
-    sortList.append(_('Mayor allowance (límite mensual)'));
+    sortList.append(_('Menos consumo'));
+    sortList.append(_('Mayor allowance'));
     rowSort.set_model(sortList);
     rowSort.set_selected(0);
     group.add(rowSort);

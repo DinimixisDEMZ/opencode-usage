@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenCode Usage\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 02:41-0400\n"
+"POT-Creation-Date: 2026-12-30 07:30-0400\n"
 "PO-Revision-Date: 2026-10-17 17:20-0400\n"
 "Last-Translator: dinimixis\n"
 "Language-Team: English\n"
@@ -190,12 +190,12 @@ msgid "Ordenar por"
 msgstr "Sort by"
 
 #: prefs.js:176
-msgid "Menos consumo (peticiones por 5 h)"
-msgstr "Less consumption (requests per 5 h)"
+msgid "Menos consumo"
+msgstr "Lowest consumption"
 
 #: prefs.js:177
-msgid "Mayor allowance (límite mensual)"
-msgstr "Higher allowance (monthly limit)"
+msgid "Mayor allowance"
+msgstr "Highest allowance"
 
 #: prefs.js:183
 msgid "Actualizar ofertas"

@@ -30,10 +30,12 @@ install: build-schemas translations
 
 pack: build-schemas translations
 	rm -f $(UUID).zip
+	# Se empaqueta schemas/ completo (incluida la entrada del directorio y
+	# gschemas.compiled): GNOME Shell lo necesita en la carpeta de la extensión
+	# y no todos los instaladores lo compilan al descomprimir.
 	zip -r $(UUID).zip \
 		metadata.json extension.js prefs.js data.js widgets.js \
-		stylesheet.css schemas/org.gnome.shell.extensions.opencode-usage.gschema.xml \
-		icons locale README.md README.en.md LICENSE
+		stylesheet.css schemas icons locale README.md README.en.md LICENSE
 	@echo "Empaquetado: $(UUID).zip"
 	@echo "Instalar:    gnome-extensions install --force $(UUID).zip"
 

@@ -97,6 +97,8 @@ make install
 ```
 
 Instala en `~/.local/share/gnome-shell/extensions/opencode-usage@dinimixis/`.
+El zip de la Release también puede descomprimerse directamente ahí: incluye
+`schemas/gschemas.compiled`, necesario para que GNOME Shell lea los ajustes.
 
 En Wayland cierra sesión y vuelve a entrar; en X11 puedes reiniciar la Shell
 con `Alt+F2` → `r`. Después:
